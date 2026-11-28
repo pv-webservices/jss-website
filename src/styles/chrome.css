@@ -110,6 +110,7 @@
 .footer-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-block: 22px; border-top: 1px solid var(--line-light); font-size: .8rem; }
 .footer-bottom b { color: var(--gold); margin-inline: 6px; }
 .footer-bottom a:hover { color: var(--gold-300); }
+.footer-mark::after { content: 'JSS'; }
 .footer-mark { position: absolute; right: -2vw; bottom: -4vw; font-family: var(--font-display); font-size: clamp(8rem, 22vw, 22rem); line-height: 1; color: rgba(226, 194, 122, .04); pointer-events: none; user-select: none; }
 @media (max-width: 1000px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) {

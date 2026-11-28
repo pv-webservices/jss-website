@@ -113,7 +113,7 @@ const hasSkyline = 'skyline' in generated;
       <figure class="why-media" data-reveal="image"><Photo name="portrait" alt="Chauffeur in a black suit and peaked cap adjusting his white gloves beside a luxury car" sizes="(max-width: 960px) 90vw, 40vw" position="60% 30%" /><figcaption><span class="icon-badge sm"><Icon name="shield" size={20} /></span><span>Your requirements. <em>Our attention.</em></span></figcaption></figure>
       <div>
         <div class="section-head" style="margin-bottom:0" data-reveal><span class="eyebrow">Why choose us</span><h2 class="title-lg">Why clients trust <em>JSS Elite Group India.</em></h2><p class="copy">A professional presence. A clear conversation. An arrangement that understands your needs.</p></div>
-        <ol class="why-list">{values.map((v, i) => <li data-reveal><span class="why-num">0{i + 1}</span><div><h3><Icon name={v.icon} size={22} />{v.title}</h3><p>{v.text}</p></div></li>)}</ol>
+        <ol class="why-list">{values.map((v, i) => <li data-reveal><span class="why-num" aria-hidden="true">0{i + 1}</span><div><h3><Icon name={v.icon} size={22} />{v.title}</h3><p>{v.text}</p></div></li>)}</ol>
         <a href="/contact-us/" class="link-arrow" style="margin-top:28px">Discuss your requirement <Icon name="arrow" size={18} /></a>
       </div>
     </div>

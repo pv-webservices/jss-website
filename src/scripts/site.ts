@@ -22,7 +22,7 @@ const updateScroll = () => {
   scheduled = false;
 };
 window.addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(updateScroll); } }, { passive: true });
-updateScroll();
+requestAnimationFrame(updateScroll); // deferred: reading scroll metrics during script evaluation forces a full layout
 const menu = document.querySelector<HTMLDialogElement>('#mobile-menu');
 const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
 const closeMenu = () => { menu?.close(); };

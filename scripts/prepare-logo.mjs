@@ -3,7 +3,7 @@
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const SOURCE = 'assets/brand/jss-elite-group-logo-original.jpg';
+const SOURCE = 'source-files/brand/jss-elite-group-logo-original.jpg';
 const BRAND = 'public/assets/brand';
 const BG = '#f7f0e6';
 const crop = { left: 70, top: 62, width: 1470, height: 660 };
@@ -15,18 +15,25 @@ const cornerMask = Buffer.from(`<svg width="${crop.width}" height="${crop.height
 
 const cleaned = await sharp(SOURCE).extract(crop).composite([{ input: cornerMask }]).toBuffer();
 await mkdir(BRAND, { recursive: true });
-await sharp(cleaned).resize({ width: 520 }).webp({ quality: 90 }).toFile(`${BRAND}/jss-elite-group-logo-520.webp`);
-await sharp(cleaned).resize({ width: 1040 }).webp({ quality: 88 }).toFile(`${BRAND}/jss-elite-group-logo-1040.webp`);
+await sharp(cleaned).resize({ width: 400 }).webp({ quality: 82 }).toFile(`${BRAND}/jss-elite-group-logo-400.webp`);
+await sharp(cleaned).resize({ width: 1040 }).webp({ quality: 80 }).toFile(`${BRAND}/jss-elite-group-logo-1040.webp`);
 await sharp(SOURCE).resize({ width: 600 }).webp({ quality: 90 }).toFile(`${BRAND}/jss-elite-group-logo.webp`);
 await sharp(SOURCE).resize(1200, 630, { fit: 'contain', background: BG }).jpeg({ quality: 88 }).toFile(`${BRAND}/jss-elite-group-social.jpg`);
 
 // Keep the JSS lettering at icon sizes using a crop of the approved artwork.
-const iconCrop = await sharp(SOURCE).extract({ left: 248, top: 144, width: 794, height: 348 }).toBuffer();
-const square = size => sharp(iconCrop).resize(size, size, { fit: 'contain', background: BG });
+const iconCrop = await sharp(SOURCE).extract({ left: 262, top: 150, width: 780, height: 325 }).toBuffer();
+// Padded so the lettering never touches the edge of the square icon (solid ivory background).
+const ICON_PADDING = 0.1;
+const ICON_BG = '#f9f2e7'; // matches the artwork's own background behind the lettering
+const square = size => {
+  const inner = Math.round(size * (1 - 2 * ICON_PADDING));
+  return sharp(iconCrop).resize(inner, inner, { fit: 'contain', background: ICON_BG }).flatten({ background: ICON_BG })
+    .extend({ top: Math.floor((size - inner) / 2), bottom: Math.ceil((size - inner) / 2), left: Math.floor((size - inner) / 2), right: Math.ceil((size - inner) / 2), background: ICON_BG });
+};
 for (const size of [48, 96, 192, 512]) {
-  await square(size).png().toFile(`public/favicon-${size}x${size}.png`);
+  await square(size).png({ compressionLevel: 9, palette: size >= 192 }).toFile(`public/favicon-${size}x${size}.png`);
 }
-await square(180).png().toFile('public/apple-touch-icon.png');
+await square(180).png({ compressionLevel: 9, palette: true }).toFile('public/apple-touch-icon.png');
 const svgImage = await square(192).jpeg({ quality: 90 }).toBuffer();
 await writeFile('public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><image width="192" height="192" href="data:image/jpeg;base64,${svgImage.toString('base64')}"/></svg>\n`);
 

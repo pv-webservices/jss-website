@@ -142,8 +142,8 @@
 .why-list { list-style: none; margin-top: 40px; display: grid; }
 .why-list li { display: grid; grid-template-columns: auto 1fr; gap: 26px; padding: 30px 0; border-top: 1px solid var(--line); }
 .why-list li:last-child { border-bottom: 1px solid var(--line); }
-.why-num { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--gold); min-width: 64px; transition: color .5s; }
-.why-list li:hover .why-num { color: var(--gold); }
+.why-num { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px var(--gold-700); min-width: 64px; transition: color .5s; }
+.why-list li:hover .why-num { color: var(--gold-700); }
 .why-list h3 { font-size: 1.45rem; color: var(--emerald-900); margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
 .why-list h3 svg { color: var(--gold-700); }
 .why-list p { color: var(--muted); max-width: 52ch; }
@@ -230,7 +230,6 @@
 .contact-tile { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: var(--r-md); border: 1px solid var(--line-light); background: rgba(255, 255, 255, .03); transition: background .4s, border-color .4s, transform .5s var(--ease); min-width: 0; }
 .contact-tile small { display: block; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-300); font-weight: 700; }
 .contact-tile strong { display: block; color: var(--ivory); font-size: .98rem; overflow-wrap: anywhere; }
-.contact-tile.wide { grid-column: 1 / -1; }
 .contact-tile:hover { background: rgba(226, 194, 122, .08); border-color: rgba(226, 194, 122, .5); transform: translateY(-3px); }
 .cta-area { display: flex; align-items: center; gap: 10px; color: var(--muted-light); font-size: .9rem; }
 .cta-area svg { color: var(--gold); }

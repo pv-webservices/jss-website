@@ -1,36 +1,39 @@
 {
   "field-valet-1": {
-    "src": "field/valet-1",
+    "src": "team/valet-1",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1600
     ],
     "width": 1600,
     "height": 721
   },
   "field-valet-2": {
-    "src": "field/valet-2",
+    "src": "team/valet-2",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1599
     ],
     "width": 1599,
     "height": 719
   },
   "field-valet-3": {
-    "src": "field/valet-3",
+    "src": "team/valet-3",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1599
     ],
     "width": 1599,
     "height": 719
   },
   "field-bouncer-1": {
-    "src": "field/bouncer-1",
+    "src": "team/bouncer-1",
     "widths": [
       480,
       720
@@ -39,17 +42,17 @@
     "height": 540
   },
   "field-bouncer-2": {
-    "src": "field/bouncer-2",
+    "src": "team/bouncer-2",
     "widths": [
       480,
-      960,
+      720,
       1080
     ],
     "width": 1080,
     "height": 810
   },
   "field-bouncer-3": {
-    "src": "field/bouncer-3",
+    "src": "team/bouncer-3",
     "widths": [
       480,
       720
@@ -58,27 +61,28 @@
     "height": 540
   },
   "field-security-1": {
-    "src": "field/security-1",
+    "src": "team/security-1",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1600
     ],
     "width": 1600,
     "height": 900
   },
   "field-pso-1": {
-    "src": "field/pso-1",
+    "src": "team/pso-1",
     "widths": [
       480,
-      960,
+      720,
       1080
     ],
     "width": 1080,
     "height": 636
   },
   "field-pso-2": {
-    "src": "field/pso-2",
+    "src": "team/pso-2",
     "widths": [
       480,
       717
@@ -87,45 +91,49 @@
     "height": 714
   },
   "field-pso-3": {
-    "src": "field/pso-3",
+    "src": "team/pso-3",
     "widths": [
       480,
+      720,
       960
     ],
     "width": 960,
     "height": 1280
   },
   "field-pso-4": {
-    "src": "field/pso-4",
+    "src": "team/pso-4",
     "widths": [
       480,
+      720,
       744
     ],
     "width": 744,
     "height": 1280
   },
   "field-driver-1": {
-    "src": "field/driver-1",
+    "src": "team/driver-1",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1537
     ],
     "width": 1537,
     "height": 1023
   },
   "valet": {
-    "src": "field/valet-3",
+    "src": "team/valet-3",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1599
     ],
     "width": 1599,
     "height": 719
   },
   "bouncer": {
-    "src": "field/bouncer-1",
+    "src": "team/bouncer-1",
     "widths": [
       480,
       720
@@ -134,40 +142,43 @@
     "height": 540
   },
   "pso": {
-    "src": "field/pso-1",
+    "src": "team/pso-1",
     "widths": [
       480,
-      960,
+      720,
       1080
     ],
     "width": 1080,
     "height": 636
   },
   "security": {
-    "src": "field/security-1",
+    "src": "team/security-1",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1600
     ],
     "width": 1600,
     "height": 900
   },
   "driver": {
-    "src": "field/driver-1",
+    "src": "team/driver-1",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1537
     ],
     "width": 1537,
     "height": 1023
   },
   "team": {
-    "src": "field/security-1",
+    "src": "team/security-1",
     "widths": [
       480,
-      960,
+      720,
+      1080,
       1600
     ],
     "width": 1600,

@@ -14,7 +14,9 @@
     "images:generate": "node scripts/generate-images.mjs",
     "images:optimise": "node scripts/generate-images.mjs --optimise",
     "images:field": "node scripts/prepare-field-photos.mjs",
-    "images:stock": "node scripts/prepare-images.mjs && node scripts/prepare-logo.mjs"
+    "images:logo": "node scripts/prepare-logo.mjs",
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "qa": "node scripts/browser-qa.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

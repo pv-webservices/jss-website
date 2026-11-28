@@ -3,9 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const base = process.env.QA_URL || 'http://127.0.0.1:4322';
+const WHATSAPP = '919911156199';
+const CALL = '919711161009';
 const stage1 = process.argv.includes('--stage1');
 const routes = ['/', '/about-us/', '/our-services/', '/events/', '/driver-services/', '/chauffeur-services/', '/valet-parking/', '/pso-security-services/', '/bouncer-event-security/', '/security-services/', '/monthly-driver/', '/outstation-driver/', '/hourly-driver/', '/corporate-personal-drivers/', '/contact-us/', '/privacy-policy/', '/terms-and-conditions/', '/404.html'];
-const widths = stage1 ? [1440, 390, 320] : [1440, 1024, 768, 390, 320];
+const widths = stage1 ? [1440, 375, 320] : [1440, 1024, 768, 375, 320];
 await mkdir('output/playwright', { recursive: true });
 const report = { matrices: [], http: [], accessibility: [], interactions: [], reducedMotion: [], noJavaScript: [], crossBrowser: [], errors: [], screenshotPaths: [] };
 const browser = await chromium.launch();
@@ -54,6 +56,15 @@ async function pageFacts(target) { return target.evaluate(() => ({
   missingImages: [...document.images].filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute('src')),
   emptyLinks: [...document.querySelectorAll('a')].filter(link => link.getAttribute('href') === '#').length,
   title: document.title,
+  smallTapTargets: [...document.querySelectorAll('a[href], button, input, select, textarea')].filter(el => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') return false;
+    const inline = el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.closest('p, li');
+    return !inline && (r.width < 23.5 || r.height < 23.5); // half-pixel tolerance for sub-pixel layout during reveal transitions
+  }).map(el => el.getAttribute('aria-label') || el.textContent.trim().slice(0, 30) || el.tagName).slice(0, 5),
+  whatsappCta: window.innerWidth <= 760
+    ? [...document.querySelectorAll('.mobile-contact-bar a[href*="wa.me"]')].some(el => el.getBoundingClientRect().height >= 44)
+    : [...document.querySelectorAll('a[href*="wa.me"]')].some(el => el.getBoundingClientRect().height >= 24),
 })); }
 for (const route of routes) {
   for (const width of widths) {
@@ -63,15 +74,19 @@ for (const route of routes) {
     await page.evaluate(() => document.fonts.ready);
     await revealAll(page);
     const facts = await pageFacts(page);
-    const pass = response.status() === 200 && facts.h1 === 1 && !facts.overflow && !facts.missingImages.length && !facts.emptyLinks;
+    const pass = response.status() === 200 && facts.h1 === 1 && !facts.overflow && !facts.missingImages.length && !facts.emptyLinks && !facts.smallTapTargets.length && facts.whatsappCta;
     report.matrices.push({ route, width, status: response.status(), ...facts, pass });
     if (!pass) console.log('FAIL', current, JSON.stringify(facts));
-    if (!stage1 && [1440, 390].includes(width)) {
+    if (!stage1 && [1440, 375].includes(width)) {
+      // Reveal transitions pause inside off-screen content-visibility sections; settle them so axe
+      // measures the final colours rather than a mid-fade frame.
+      await page.addStyleTag({ content: '[data-reveal]{transition:none!important}' });
+      await page.evaluate(() => document.querySelectorAll('.reveal-pending').forEach(el => el.classList.remove('reveal-pending')));
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       report.accessibility.push({ route, width, violations: axe.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) })) });
       if (axe.violations.length) console.log('AXE', current, axe.violations.map(v => v.id).join(', '));
     }
-    if (['/', '/chauffeur-services/', '/pso-security-services/', '/contact-us/'].includes(route) && [1440,390].includes(width)) {
+    if (['/', '/chauffeur-services/', '/pso-security-services/', '/contact-us/'].includes(route) && [1440,375].includes(width)) {
       const path = `output/playwright/${route === '/' ? 'home' : route.split('/')[1]}-${width}.png`;
       await page.screenshot({ path, fullPage: true }); report.screenshotPaths.push(path);
       if (route === '/') await page.screenshot({ path: `output/playwright/home-viewport-${width}.png` });
@@ -137,14 +152,17 @@ record('Every service and Events form has its own preselected context', contextu
 await page.goto(base + '/contact-us/', { waitUntil: 'networkidle' });
 await submit.focus();
 await page.keyboard.press('Enter');
-record('Keyboard submit shows four required-field errors and focuses Full name', await actions.isHidden()
-  && await page.locator('[aria-invalid="true"]').count() === 4
+record('Keyboard submit shows five required-field errors, an error summary, and focuses Full name', await actions.isHidden()
+  && await page.locator('[aria-invalid="true"]').count() === 5
+  && (await page.locator('.form-error-summary').textContent()).includes('Please fix 5 fields')
+  && await name.getAttribute('aria-describedby') === 'name-error'
   && await name.evaluate(el => document.activeElement === el)
   && await page.locator('#service-error').isVisible());
 await name.fill('QA Synthetic & Co');
 await phone.fill('123');
 await select.selectOption('Monthly Driver');
 await location.fill('Delhi NCR');
+await page.getByLabel(/I understand these details/).check();
 await submit.click();
 record('Invalid phone is announced and valid entries are preserved', await phone.getAttribute('aria-invalid') === 'true'
   && await page.locator('#phone-error').isVisible() && await phone.evaluate(el => document.activeElement === el)
@@ -155,7 +173,8 @@ record('Recognised service query prefills the contact form', await select.inputV
 await name.fill('QA Synthetic & Co');
 await phone.fill('+91 90000 00000');
 await location.fill('Delhi NCR');
-await message.fill('Availability for 2 people? 50% + café 🚗');
+await message.fill('Availability for 2 people? 50% + café 🚗 <b>&</b>');
+await page.getByLabel(/I understand these details/).check();
 await page.locator('[data-enquiry-form]').evaluate(form => {
   const button = form.querySelector('.form-submit');
   form.addEventListener('submit', () => {
@@ -166,12 +185,13 @@ const [popup] = await Promise.all([page.waitForEvent('popup'), submit.click()]);
 await popup.waitForLoadState();
 const draftUrl = new URL(await draftLink.getAttribute('href'));
 const expected = [
-  'New website enquiry', 'Name: QA Synthetic & Co', 'Phone: +919000000000', 'Service: Monthly Driver',
-  'Location: Delhi NCR', 'Message: Availability for 2 people? 50% + café 🚗', `Source page: ${base}/contact-us/`,
+  'Hello JSS Elite Group India, I would like to enquire about a service.', 'Name: QA Synthetic & Co', 'Phone: +919000000000', 'Service: Monthly Driver',
+  'Location: Delhi NCR', 'Message: Availability for 2 people? 50% + café 🚗 <b>&</b>', `Source page: ${base}/contact-us/`,
 ].join('\n');
 record('Submit opens an intercepted new tab with exact encoded message and query-free source', handoffs.length === 1
-  && handoffs[0].href === draftUrl.href && draftUrl.href === 'https://wa.me/919711161009?text=' + encodeURIComponent(expected));
-record('Status asks visitor to review and send in WhatsApp', (await feedback.textContent()).includes('Review and send'));
+  && handoffs[0].href === draftUrl.href && draftUrl.href === `https://wa.me/${WHATSAPP}?text=` + encodeURIComponent(expected));
+record('Status says the message is not sent until the visitor presses Send', (await feedback.textContent()).includes('not sent until you press Send'));
+record('No enquiry data is written to browser storage', await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0));
 await popup.close();
 await page.bringToFront();
 record('Consecutive activations do not open duplicate WhatsApp tabs', handoffs.length === 1 && context.pages().length === 1);
@@ -205,7 +225,7 @@ const manual = page.getByRole('textbox', { name: 'Enquiry message' });
 record('Clipboard failure exposes a selected read-only draft', await manual.isVisible() && await manual.inputValue() === offlineDraft
   && await manual.evaluate(el => el instanceof HTMLTextAreaElement && el.readOnly && el.selectionStart === 0 && el.selectionEnd === el.value.length));
 record('Direct WhatsApp and phone fallback remain usable', await page.getByRole('link', { name: 'Chat directly on WhatsApp' }).getAttribute('href') !== draftUrl.href
-  && await page.locator('.form-fallback a[href="tel:+919711161009"]').count() === 1);
+  && await page.locator(`.form-fallback a[href="tel:+${CALL}"]`).count() === 1);
 await context.setOffline(false);
 
 await page.setViewportSize({ width: 390, height: 844 });
@@ -218,6 +238,7 @@ record('Mobile Events CTAs use the page’s own context', await select.inputValu
 await name.fill('QA Mobile Visitor');
 await phone.fill('90000 00000');
 await location.fill('New Delhi');
+await page.getByLabel(/I understand these details/).check();
 const [mobilePopup] = await Promise.all([page.waitForEvent('popup'), submit.click()]);
 await mobilePopup.waitForLoadState();
 record('Mobile-width Events form hands off Event Staffing with the correct source', handoffs.length === 2
@@ -257,14 +278,14 @@ await reduced.close();
 const nojs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 const nojsPage = await nojs.newPage();
 await nojsPage.goto(base, { waitUntil: 'networkidle' });
-report.noJavaScript.push({ name: 'Core content and telephone links exist without JavaScript', pass: await nojsPage.locator('h1').count() === 1 && await nojsPage.locator('.bento .tile:not(.tile-cta)').count() === 10 && await nojsPage.locator('a[href="tel:+919711161009"]').count() > 0 });
+report.noJavaScript.push({ name: 'Core content and telephone links exist without JavaScript', pass: await nojsPage.locator('h1').count() === 1 && await nojsPage.locator('.bento .tile:not(.tile-cta)').count() === 10 && await nojsPage.locator(`a[href="tel:+${CALL}"]`).count() > 0 });
 report.noJavaScript.push({ name: 'Native fallback navigation works and form cannot submit accidentally', pass: await nojsPage.locator('.nojs-menu').count() === 1 && await nojsPage.locator('.form-submit').isDisabled() });
 await nojsPage.goto(base + '/contact-us/', { waitUntil: 'networkidle' });
 await nojsPage.getByLabel('Full name').fill('QA No JavaScript');
 await nojsPage.keyboard.press('Enter');
 report.noJavaScript.push({ name: 'No-JavaScript form has working link fallbacks and cannot navigate with visitor data', pass: nojsPage.url() === base + '/contact-us/'
-  && await nojsPage.locator('.form-fallback a[href^="https://wa.me/919711161009?text="]').count() === 1
-  && await nojsPage.locator('.form-fallback a[href="tel:+919711161009"]').count() === 1 });
+  && await nojsPage.locator(`.form-fallback a[href^="https://wa.me/${WHATSAPP}?text="]`).count() === 1
+  && await nojsPage.locator(`.form-fallback a[href="tel:+${CALL}"]`).count() === 1 });
 await nojs.close();
 await browser.close();
 for (const [name, engine] of [['Firefox', firefox], ['WebKit', webkit]]) {

@@ -2,8 +2,17 @@
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import Buttons from '../components/Buttons.astro';
+const sections = [
+  { title: 'About us', url: '/about-us/' },
+  { title: 'All services', url: '/our-services/' },
+  { title: 'Driver services', url: '/driver-services/' },
+  { title: 'PSO & security', url: '/pso-security-services/' },
+  { title: 'Valet parking', url: '/valet-parking/' },
+  { title: 'Events', url: '/events/' },
+  { title: 'Contact us', url: '/contact-us/' },
+];
 ---
-<Layout title="Page Not Found" description="This page could not be found. Explore JSS Elite Group India services or contact our team." noindex>
+<Layout title="Page Not Found" description="This page could not be found. Explore JSS Elite Group India services or contact our team on WhatsApp or by phone." noindex>
   <section class="not-found on-deep pattern-lines">
     <div class="wrap">
       <span class="not-found-number" aria-hidden="true">404</span>
@@ -11,9 +20,9 @@ import Buttons from '../components/Buttons.astro';
       <p class="lead">The page you’re looking for may have moved. Explore our services or contact our team.</p>
       <div class="actions">
         <a href="/" class="btn">Back to home <Icon name="arrow" size={18} class="icon-end" /></a>
-        <a href="/our-services/" class="btn btn-ghost">Explore our services</a>
       </div>
-      <Buttons compact />
+      <nav aria-label="Popular pages"><ul class="not-found-links">{sections.map(link => <li><a href={link.url}>{link.title}</a></li>)}</ul></nav>
+      <Buttons compact message="Hello JSS Elite Group India, I couldn’t find a page on your website and would like to enquire about your services." />
     </div>
   </section>
 </Layout>

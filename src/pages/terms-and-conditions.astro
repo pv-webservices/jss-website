@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
-import { business } from '../data/business';
+import { business, whatsapp } from '../data/business';
 import { terms, type TermsLang } from '../data/terms';
 const crumbs = [{ title: 'Terms & Conditions' }];
 const langs: { code: TermsLang; label: string; htmlLang: string }[] = [
@@ -40,7 +40,7 @@ const langs: { code: TermsLang; label: string; htmlLang: string }[] = [
               <p>Professional Driver &amp; Chauffeur Services</p>
               <p>Valet Parking | Outstation Driver | Monthly Driver | Bouncer | PSO | Security Services</p>
               <p>{copy.contactLabel}: <a href={business.phoneLink}>{business.phoneDisplay}</a></p>
-              <p>{copy.emailLabel}: <a href={`mailto:${business.email}`}>{business.email}</a></p>
+              <p>{copy.whatsappLabel}: <a href={whatsapp()} target="_blank" rel="noopener noreferrer">{business.whatsappDisplay}</a></p>
             </aside>
           </article>
         );

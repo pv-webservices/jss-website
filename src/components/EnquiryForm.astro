@@ -42,7 +42,12 @@ const options = [...services.map(item => item.title), eventStaffing];
       <span id="message-error" class="field-error" hidden></span>
     </div>
   </div>
-  <p class="form-privacy">Your browser uses these details to prepare your message. <a href="/privacy-policy/">Privacy information</a></p>
+  <div class="form-consent">
+    <input id="privacy-consent" name="consent" type="checkbox" required aria-describedby="consent-error" />
+    <label for="privacy-consent">I understand these details will be placed in a WhatsApp message that I review and choose whether to send. <a href="/privacy-policy/">Privacy information</a> <span aria-hidden="true">*</span></label>
+    <span id="consent-error" class="field-error" hidden></span>
+  </div>
+  <div class="form-error-summary" role="alert" tabindex="-1" hidden></div>
   <button type="submit" class="btn form-submit" disabled>Enquire on WhatsApp <Icon name="arrow" size={18} class="icon-end" /></button>
   <p class="form-feedback" role="status"></p>
   <div class="draft-actions" hidden>
@@ -52,6 +57,6 @@ const options = [...services.map(item => item.title), eventStaffing];
       <textarea rows="5" readonly></textarea>
     </label>
   </div>
-  <noscript><p class="form-privacy">Use the contact links below to enquire when JavaScript is unavailable.</p></noscript>
-  <p class="form-privacy form-fallback"><a href={whatsapp(enquiryMessage(service))} target="_blank" rel="noopener noreferrer">Chat directly on WhatsApp</a> or <a href={business.phoneLink}>call {business.phoneDisplay}</a>.</p>
+  <noscript><p class="form-privacy">This form needs JavaScript to prepare your message. Use the WhatsApp or phone link below instead.</p></noscript>
+  <p class="form-privacy form-fallback"><a href={whatsapp(enquiryMessage(service))} target="_blank" rel="noopener noreferrer">Chat directly on WhatsApp ({business.whatsappDisplay})</a> or <a href={business.phoneLink}>call {business.phoneDisplay}</a>.</p>
 </form>

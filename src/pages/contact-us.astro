@@ -8,11 +8,10 @@ import { business, whatsapp, socialLinks } from '../data/business';
 const crumbs = [{ title: 'Contact Us' }];
 const methods = [
   { href: business.phoneLink, icon: 'phone', label: 'Call our team', value: business.phoneDisplay },
-  { href: whatsapp(), icon: 'whatsapp', label: 'WhatsApp', value: 'Start a conversation', external: true },
-  { href: `mailto:${business.email}`, icon: 'mail', label: 'Email us', value: business.email },
+  { href: whatsapp(), icon: 'whatsapp', label: 'WhatsApp', value: business.whatsappDisplay, external: true },
 ];
 ---
-<Layout title="Contact Us About Driver & Security Services" breadcrumbs={crumbs} description={`Contact JSS Elite Group India for driver, chauffeur, valet and security service enquiries. Call or WhatsApp ${business.phoneDisplay}. Serving Delhi NCR & Other Locations.`}>
+<Layout title="Contact Us for Driver & Security Services" breadcrumbs={crumbs} description={`Contact JSS Elite Group India about driver, chauffeur, valet and security services. Call ${business.phoneDisplay} or WhatsApp ${business.whatsappDisplay}.`}>
   <PageHero crumbs={crumbs} eyebrow="Let’s start a conversation" title="Tell us what you need." accent="We’re here to talk." lead="Professional driver, valet and security personnel. One team to discuss your requirements." />
   <section class="section" id="enquiry"><div class="wrap contact-grid">
     <div data-reveal>

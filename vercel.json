@@ -4,6 +4,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "www.jsseliteservices.com" }],
+      "destination": "https://jsseliteservices.com/:path",
+      "permanent": true
+    },
     { "source": "/index.html", "destination": "/", "permanent": true },
     {
       "source": "/:page(about-us|contact-us|events|our-services|privacy-policy|terms-and-conditions|driver-services|chauffeur-services|valet-parking|pso-security-services|bouncer-event-security|security-services|monthly-driver|outstation-driver|hourly-driver|corporate-personal-drivers){/index.html}?",
@@ -17,8 +23,17 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" }
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" }
       ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
     },
     {
       "source": "/site.webmanifest",

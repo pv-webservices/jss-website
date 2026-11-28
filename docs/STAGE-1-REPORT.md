@@ -1,5 +1,7 @@
 # Stage 1 implementation and verification
 
+> **Superseded (November 2026 audit):** The public email address and every mailto link have been removed. WhatsApp now goes to +91 99111 56199. Calls go to +91 97111 61009. The canonical domain is https://jsseliteservices.com. Current setup: see the README and docs/GOOGLE-SEARCH-CONSOLE.md.
+
 JSS Elite Group India · 24 November 2026
 
 ## A. Project discovery

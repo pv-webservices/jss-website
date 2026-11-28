@@ -45,7 +45,7 @@ async function optimise(item, route) {
       .webp({ quality: w <= 480 ? imageConfig.webpQuality - 4 : imageConfig.webpQuality, effort: 5 })
       .toFile(`${imageConfig.paths.public}/${item.name}-${w}.webp`);
   }
-  return { src: `generated/${item.name}`, widths, width, height, alt: item.alt, model: route?.model, quality: route?.quality };
+  return { src: `illustrations/${item.name}`, widths, width, height, alt: item.alt, model: route?.model, quality: route?.quality };
 }
 
 async function main() {

@@ -1,23 +1,17 @@
 ---
-// Serves a real company photograph when one exists (see scripts/prepare-field-photos.mjs), then an
-// AI-generated asset (scripts/generate-images.mjs), otherwise the curated stock fallback.
-// Pages never reference a missing file.
+// Serves a real company photograph when one exists (public/assets/team/, see scripts/prepare-field-photos.mjs),
+// otherwise an AI-generated illustration (public/assets/illustrations/, see scripts/generate-images.mjs).
+// An unknown name fails the build, so pages never reference a missing file.
 import generated from '../data/generated-images.json';
 import field from '../data/field-photos.json';
 
-interface GeneratedImage { src: string; widths: number[]; width: number; height: number; }
+interface RegisteredImage { src: string; widths: number[]; width: number; height: number; }
 interface Props { name: string; alt: string; class?: string; hero?: boolean; position?: string; sizes?: string; }
 
-const STOCK_FALLBACK: Record<string, string> = { team: 'corporate', portrait: 'hero', chauffeur: 'hero' };
-const STOCK_WIDTHS = [480, 960, 1600];
-
 const { name, alt, class: className = '', hero = false, position, sizes = '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 40vw' } = Astro.props;
-const gen = (field as Record<string, GeneratedImage>)[name] ?? (generated as Record<string, GeneratedImage>)[name];
-const stock = STOCK_FALLBACK[name] ?? name;
-const base = gen ? `/assets/services/${gen.src}` : `/assets/services/stock/${stock}`;
-const widths = gen ? gen.widths : STOCK_WIDTHS;
-const mid = widths[Math.min(1, widths.length - 1)];
-const width = gen?.width ?? 1600;
-const height = gen?.height ?? 1067;
+const image = (field as Record<string, RegisteredImage>)[name] ?? (generated as Record<string, RegisteredImage>)[name];
+if (!image) throw new Error(`<Photo name="${name}"> has no registered team photo or illustration.`);
+const base = `/assets/${image.src}`;
+const mid = image.widths[Math.min(1, image.widths.length - 1)];
 ---
-<img src={`${base}-${mid}.webp`} srcset={widths.map(w => `${base}-${w}.webp ${w}w`).join(', ')} sizes={sizes} width={width} height={height} alt={alt} class={className} style={position ? `object-position:${position}` : undefined} loading={hero ? 'eager' : 'lazy'} decoding={hero ? 'sync' : 'async'} fetchpriority={hero ? 'high' : 'auto'} />
+<img src={`${base}-${mid}.webp`} srcset={image.widths.map(w => `${base}-${w}.webp ${w}w`).join(', ')} sizes={sizes} width={image.width} height={image.height} alt={alt} class={className} style={position ? `object-position:${position}` : undefined} loading={hero ? 'eager' : 'lazy'} decoding={hero ? 'sync' : 'async'} fetchpriority={hero ? 'high' : 'auto'} />

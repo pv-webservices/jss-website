@@ -5,7 +5,12 @@ import { loadEnv } from 'vite';
 
 const dist = process.env.AUDIT_DIST || 'dist';
 const env = loadEnv('production', process.cwd(), ['SITE_URL', 'PUBLIC_INDEXABLE']);
-const configuredSite = env.SITE_URL?.trim();
+const CANONICAL_ORIGIN = 'https://jsseliteservices.com';
+const contact = await readFile('src/data/contact.ts', 'utf8');
+const WHATSAPP = contact.match(/WHATSAPP_NUMBER = '(\d+)'/)?.[1];
+const CALL = contact.match(/CALL_NUMBER = '(\d+)'/)?.[1];
+if (!WHATSAPP || !CALL) throw new Error('Contact numbers not found in src/data/contact.ts');
+const configuredSite = env.SITE_URL?.trim() || CANONICAL_ORIGIN;
 const origin = configuredSite && env.PUBLIC_INDEXABLE !== 'false'
   && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production') ? new URL(configuredSite).origin : '';
 const internalOrigin = origin || 'https://preview.invalid';
@@ -92,6 +97,9 @@ for (const [route, { html }] of pages) {
   const description = meta.description?.trim();
   verify(title && !titles.has(title), 'missing or duplicate title');
   verify(description && !descriptions.has(description), 'missing or duplicate description');
+  verify(title && title.length <= 65, `title longer than 65 characters (${title?.length})`);
+  verify(description && description.length >= 70 && description.length <= 170, `description outside 70–170 characters (${description?.length})`);
+  verify(!/mailto:|[\w.+-]+@[\w-]+\.(?:com|in|net|org|co)\b/i.test(html), 'email address or mailto link found');
   titles.add(title);
   descriptions.add(description);
   const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] || '';
@@ -110,6 +118,7 @@ for (const [route, { html }] of pages) {
     verify(/^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/.test(route), 'noncanonical public route format');
     canonicalUrls.add(expectedCanonical);
     verify(socialKeys.every(key => meta[key]?.trim() && metaTags.filter(tag => (tag.name ?? tag.property) === key).length === 1), 'missing or duplicate social metadata');
+    verify(meta['og:image:type'] === 'image/jpeg', 'missing og:image:type');
     verify(meta['og:url'] === expectedCanonical && meta['og:type'] === 'website', 'wrong Open Graph URL or type');
     verify(meta['og:title'] === title && meta['twitter:title'] === title && meta['og:description'] === description && meta['twitter:description'] === description, 'social title or description differs from page metadata');
     verify(meta['og:image'] === origin + '/assets/brand/jss-elite-group-social.jpg' && meta['twitter:image'] === meta['og:image'] && meta['og:image:width'] === '1200' && meta['og:image:height'] === '630', 'wrong social image or dimensions');
@@ -125,7 +134,7 @@ for (const [route, { html }] of pages) {
         const website = graph.get('WebSite');
         const service = graph.get('Service');
         const crumbs = graph.get('BreadcrumbList')?.itemListElement;
-        verify(schema['@context'] === 'https://schema.org' && organization?.['@id'] === origin + '/#organization' && organization.telephone === '+919711161009', 'invalid Organization data');
+        verify(schema['@context'] === 'https://schema.org' && organization?.['@id'] === origin + '/#organization' && organization.telephone === '+' + CALL && !('email' in organization), 'invalid Organization data');
         verify(organization?.logo === origin + '/assets/brand/jss-elite-group-logo.webp' && organization.url === origin + '/', 'wrong Organization logo or URL');
         if (organization?.logo) localReference(route, organization.logo, 'asset');
         verify(website?.['@id'] === origin + '/#website' && website?.publisher?.['@id'] === organization?.['@id'], 'invalid WebSite data');
@@ -145,16 +154,15 @@ for (const [route, { html }] of pages) {
     if (!href || !/^[a-z][a-z\d+.-]*:/i.test(href) || /^https?:/i.test(href)) localReference(route, href, 'link');
     if (href?.startsWith('tel:')) {
       counts.phoneLinks++;
-      verify(href === 'tel:+919711161009', 'incorrect phone destination');
+      verify(href === 'tel:+' + CALL, 'incorrect phone destination');
     }
     if (href && href.includes('wa.me/')) {
       counts.whatsappLinks++;
       const wa = new URL(href);
       const text = wa.searchParams.get('text');
-      verify(wa.origin === 'https://wa.me' && wa.pathname === '/919711161009' && text?.trim() && wa.search === '?text=' + encodeURIComponent(text), 'incorrect WhatsApp destination or encoding');
+      verify(wa.origin === 'https://wa.me' && wa.pathname === '/' + WHATSAPP && text?.trim() && wa.search === '?text=' + encodeURIComponent(text), 'incorrect WhatsApp destination or encoding');
       verify(anchor.target !== '_blank' || ['noopener', 'noreferrer'].every(token => anchor.rel?.split(/\s+/).includes(token)), 'WhatsApp link is missing rel protection');
     }
-    if (href?.startsWith('mailto:')) verify(href === 'mailto:jssdriversindia@gmail.com', 'email link is outside public contact configuration');
   }
   for (const img of tags(html, 'img')) {
     counts.imageTags++;
@@ -170,7 +178,7 @@ for (const [route, { html }] of pages) {
     counts.forms++;
     verify(Object.hasOwn(form, 'data-enquiry-form') && !form.action && !form.method, 'unexpected form submission endpoint');
   }
-  verify(!/formsubmit\.co|api\.emailjs\.com|formspree\.io/i.test(html), 'email or external form integration detected');
+  verify(!/formsubmit|emailjs|formspree|sendgrid|mailgun|nodemailer|web3forms|getform\.io|thank-you/i.test(html), 'email or external form integration detected');
 }
 
 for (const route of pages.keys()) {
@@ -184,10 +192,12 @@ for (const file of [...files].filter(file => file.endsWith('.css'))) {
 const sitemap = files.has('sitemap.xml') ? await readFile(join(dist, 'sitemap.xml'), 'utf8') : '';
 const sitemapUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 if (origin) {
-  check(/^<\?xml[^?]+\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">(?:<url><loc>[^<]+<\/loc><\/url>)+<\/urlset>\s*$/.test(sitemap), 'Sitemap XML is missing or malformed');
+  check(/^<\?xml[^?]+\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">(?:<url><loc>[^<]+<\/loc>(?:<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>)?<\/url>)+<\/urlset>\s*$/.test(sitemap), 'Sitemap XML is missing or malformed');
   check(sitemapUrls.length === canonicalUrls.size && new Set(sitemapUrls).size === sitemapUrls.length
     && sitemapUrls.every(url => canonicalUrls.has(url)), 'Sitemap does not match indexable canonical pages');
 } else check(!sitemap, 'A noindex build must omit its sitemap');
+for (const [, date] of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) check(!Number.isNaN(Date.parse(date)) && Date.parse(date) <= Date.now(), 'Invalid sitemap lastmod ' + date);
+check(!files.has('thank-you/index.html'), 'Obsolete thank-you page is still published');
 const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
 check(robots === `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`, 'Unexpected robots.txt');
 
@@ -197,6 +207,11 @@ const redirectSlugs = pageRedirect?.source.match(/^\/:page\(([^)]+)\)\{\/index\.
 const contentSlugs = [...pages.keys()].filter(path => path !== '/' && path !== '/404.html').map(path => path.slice(1, -1));
 check(pageRedirect?.permanent && redirectSlugs.length === contentSlugs.length
   && new Set(redirectSlugs).size === redirectSlugs.length && redirectSlugs.every(slug => contentSlugs.includes(slug)), 'Vercel redirect list differs from published pages');
+check(vercel.redirects.some(rule => rule.has?.[0]?.type === 'host' && rule.has[0].value === 'www.jsseliteservices.com'
+  && rule.destination === CANONICAL_ORIGIN + '/:path' && rule.permanent), 'Missing www to canonical host redirect');
+const headerKeys = new Set(vercel.headers.flatMap(rule => rule.headers.map(header => header.key)));
+check(['X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options'].every(key => headerKeys.has(key))
+  && vercel.headers.some(rule => rule.source === '/_astro/(.*)' && rule.headers.some(h => h.key === 'Cache-Control' && /immutable/.test(h.value))), 'Missing security or cache headers');
 check(vercel.redirects.some(rule => rule.source === '/index.html' && rule.destination === '/' && rule.permanent)
   && !vercel.rewrites && vercel.trailingSlash === undefined, 'Vercel root redirect or 404 handling is incorrect');
 

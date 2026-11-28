@@ -1,20 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
-import { business } from '../data/business';
+import { business, whatsapp } from '../data/business';
 const crumbs = [{ title: 'Privacy Information' }];
 ---
-<Layout title="Privacy Information" description="Learn how JSS Elite Group India’s website prepares WhatsApp enquiries and how to contact us about your information." breadcrumbs={crumbs}>
+<Layout title="Privacy Information" description="How the JSS Elite Group India website prepares WhatsApp enquiries, what happens when you open WhatsApp, and how to contact our team." breadcrumbs={crumbs}>
   <PageHero crumbs={crumbs} eyebrow="Your enquiry details" title="Privacy" accent="information." lead="How this website handles the details you enter." />
   <section class="section">
     <article class="wrap prose">
-      <h2>Preparing a service enquiry</h2>
-      <p>The form uses your name, phone number, selected service, location, optional message and the source page address to create a prefilled WhatsApp message in your browser. The enquiry form has no website submission endpoint or email delivery service. Its code keeps the draft in the page and clears the prepared message when you edit the form.</p>
-      <p>When you open the prepared message, the details are passed to WhatsApp. You review the message and choose whether to send it to our team. If you select Copy enquiry message, your device clipboard holds a copy you can paste elsewhere.</p>
-      <h2>Contacting our team</h2>
-      <p>WhatsApp handles the chat under its own terms and privacy policy. A phone link opens your device’s calling function. The email address displayed on this website is available for direct contact through your own email provider. Please share only the information needed to discuss your service.</p>
+      <h2>Preparing a WhatsApp enquiry</h2>
+      <p>The enquiry form uses your name, phone number, selected service, location, optional message and the address of the page you are on to prepare a WhatsApp message inside your browser. The form does not send your details to this website’s server, a database, an email service or any other third party, and the website does not store, log or track what you type.</p>
+      <p>When you choose to open WhatsApp, your browser takes you to WhatsApp (operated by WhatsApp LLC, part of Meta) with the prepared message filled in. Nothing reaches our team until you review the message and press Send in WhatsApp. From that point WhatsApp’s own terms and privacy policy apply to the chat. If you select Copy enquiry message, your device clipboard holds a copy.</p>
+      <h2>WhatsApp and phone links</h2>
+      <p>WhatsApp buttons on this website open a chat with our team at {business.whatsappDisplay}, sometimes with a short prefilled message that names the page or service. You can edit or delete that text before sending. Phone links open your device’s calling app to dial {business.phoneDisplay}; your phone provider handles the call.</p>
+      <h2>Information you share with our team</h2>
+      <p>Our team uses the details you send by WhatsApp or share on a call to discuss and arrange your service requirement. Please share only the information needed for that purpose.</p>
       <h2>Questions about your information</h2>
-      <p>To discuss information you have shared with our team, contact <a href={`mailto:${business.email}`}>{business.email}</a> or call <a href={business.phoneLink}>{business.phoneDisplay}</a>.</p>
+      <p>To ask about information you have shared with our team, message us on <a href={whatsapp('Hello JSS Elite Group India, I have a question about my information.')} target="_blank" rel="noopener noreferrer">WhatsApp</a> or call <a href={business.phoneLink}>{business.phoneDisplay}</a>.</p>
     </article>
   </section>
 </Layout>

@@ -28,8 +28,8 @@ export const imageConfig = Object.freeze({
   requestTimeoutMs: Number(env.OPENAI_IMAGE_TIMEOUT_MS || 180000),
   maxRetries: 3,
   paths: Object.freeze({
-    masters: 'assets/generated',
-    public: 'public/assets/services/generated',
+    masters: 'source-files/illustrations',
+    public: 'public/assets/illustrations',
     registry: 'src/data/generated-images.json',
   }),
 });

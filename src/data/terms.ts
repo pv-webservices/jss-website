@@ -15,7 +15,7 @@ export interface TermsCopy {
   services: string;
   companyHeading: string;
   contactLabel: string;
-  emailLabel: string;
+  whatsappLabel: string;
   sections: TermsSection[];
 }
 
@@ -24,7 +24,7 @@ const en: TermsCopy = {
   services: 'Professional Driver • Chauffeur • Valet Parking • Bouncer • PSO & Security Services',
   companyHeading: 'Company details',
   contactLabel: 'Contact Number',
-  emailLabel: 'Email',
+  whatsappLabel: 'WhatsApp',
   sections: [
     {
       id: 'introduction',
@@ -198,7 +198,7 @@ const hi: TermsCopy = {
   services: 'Professional Driver • Chauffeur • Valet Parking • Bouncer • PSO & Security Services',
   companyHeading: 'कंपनी विवरण',
   contactLabel: 'संपर्क नंबर',
-  emailLabel: 'ईमेल',
+  whatsappLabel: 'व्हाट्सऐप',
   sections: [
     {
       id: 'introduction',
