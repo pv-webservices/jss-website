@@ -8,10 +8,25 @@
 .topbar-links a:hover { color: var(--gold-300); }
 .topbar-links svg { color: var(--gold); }
 .topbar-links a, .topbar-links span { white-space: nowrap; }
+.topbar-links .topbar-socials-break { display: none; }
 .topbar-links .topbar-social { justify-content: center; min-width: 26px; min-height: 26px; margin-inline: -4px; }
 @media (max-width: 1560px) { .topbar-area { display: none !important; } }
 @media (max-width: 1180px) { .topbar-tag { display: none; } .topbar-inner { justify-content: flex-end; } .topbar-links { gap: 16px; } }
-@media (max-width: 900px) { .topbar { display: none; } }
+/* Phones and tablets: a compact bar with the call number, info@ email and social icons. */
+@media (max-width: 900px) {
+  .topbar-desktop { display: none !important; }
+  .topbar-inner { justify-content: center; min-height: 36px; padding-block: 4px; }
+  .topbar-links { flex-wrap: wrap; justify-content: center; gap: 2px 18px; }
+  .topbar-links a { min-height: 30px; }
+}
+@media (max-width: 480px) {
+  .topbar { font-size: .74rem; }
+  .topbar-links { gap: 0 12px; }
+  .topbar-links svg { width: 13px; height: 13px; }
+  /* Phone and email share the first line; the social icons sit centred on a second line. */
+  .topbar-links .topbar-socials-break { display: block !important; flex-basis: 100%; height: 0; }
+}
+@media (max-width: 359px) { .topbar { font-size: .7rem; } .topbar-links { gap: 0 8px; } }
 
 /* ───────── Header ───────── */
 .site-header { position: sticky; top: 0; z-index: 60; background: rgba(247, 240, 230, .98); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid rgba(201, 154, 62, .28); transition: box-shadow .4s var(--ease); }

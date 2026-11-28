@@ -203,7 +203,9 @@ if (origin) {
   check(sitemapUrls.length === canonicalUrls.size && new Set(sitemapUrls).size === sitemapUrls.length
     && sitemapUrls.every(url => canonicalUrls.has(url)), 'Sitemap does not match indexable canonical pages');
 } else check(!sitemap, 'A noindex build must omit its sitemap');
-for (const [, date] of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) check(!Number.isNaN(Date.parse(date)) && Date.parse(date) <= Date.now(), 'Invalid sitemap lastmod ' + date);
+// lastmod is the commit's local calendar date (IST is UTC+5:30), so allow up to one day ahead of UTC.
+const LASTMOD_TIMEZONE_SLACK_MS = 24 * 60 * 60 * 1000;
+for (const [, date] of sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)) check(!Number.isNaN(Date.parse(date)) && Date.parse(date) <= Date.now() + LASTMOD_TIMEZONE_SLACK_MS, 'Invalid sitemap lastmod ' + date);
 check(!files.has('thank-you/index.html'), 'Obsolete thank-you page is still published');
 const robots = await readFile(join(dist, 'robots.txt'), 'utf8');
 check(robots === `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}/sitemap.xml\n` : ''}`, 'Unexpected robots.txt');

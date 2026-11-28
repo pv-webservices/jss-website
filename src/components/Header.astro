@@ -22,10 +22,11 @@ const groups: ServiceGroupKey[] = ['driver', 'security', 'hospitality'];
   <span class="topbar-tag">Professional<b>•</b>Reliable<b>•</b>Trusted</span>
   <div class="topbar-links">
     <a href={business.phoneLink}><Icon name="phone" size={14} />{business.phoneDisplay}</a>
-    <a href={chat} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={14} />{business.whatsappDisplay}</a>
+    <a href={chat} class="topbar-desktop" target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={14} />{business.whatsappDisplay}</a>
     <a href={business.infoEmailLink}><Icon name="mail" size={14} />{business.infoEmail}</a>
-    <a href={business.emailLink}><Icon name="mail" size={14} />{business.email}</a>
+    <a href={business.emailLink} class="topbar-desktop"><Icon name="mail" size={14} />{business.email}</a>
     <span class="topbar-area"><Icon name="pin" size={14} />{business.area}</span>
+    <span class="topbar-socials-break" aria-hidden="true"></span>
     {socialLinks.map(s => <a href={s.url} class="topbar-social" aria-label={s.name} target="_blank" rel="noopener noreferrer"><Icon name={s.icon} size={15} /></a>)}
   </div>
 </div></div>
