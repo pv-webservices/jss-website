@@ -12,7 +12,7 @@ const groups = [
   { id: 'hospitality', key: 'hospitality', label: '03 / Hospitality & event support', title: 'Your guests’ first impression.', accent: 'Thoughtfully supported.', text: 'Valet parking personnel for hospitality environments, special occasions and corporate functions.', message: 'a valet parking' },
 ] as const;
 ---
-<Layout title="Our Services — Drivers, Chauffeurs, Valet & Security" description="Explore all ten JSS Elite Group India services: professional drivers, chauffeurs, monthly, hourly, outstation drivers, valet, PSO, bouncer and security personnel.">
+<Layout breadcrumbs={[{ title: 'Our Services' }]} title="Driver, Valet & Security Services" description="Explore all ten JSS Elite Group India services: professional drivers, chauffeurs, monthly, hourly, outstation drivers, valet, PSO, bouncer and security personnel.">
   <PageHero crumbs={[{ title: 'Our Services' }]} eyebrow="Professional personnel. Personal attention." title="The right service." accent="For your requirement." lead="Driver, chauffeur, valet and security solutions for personal, corporate and event needs." mark="10">
     <div class="jump-links">{groups.map(g => <a href={`#${g.id}`}>{g.label.split(' / ')[1]} <Icon name="down" size={15} /></a>)}</div>
   </PageHero>

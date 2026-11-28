@@ -20,7 +20,11 @@ const flags = new Set(args.filter(a => a.startsWith('--')));
 const escalateIndex = args.indexOf('--escalate');
 const escalate = new Set(escalateIndex >= 0 ? args.slice(escalateIndex + 1).filter(a => !a.startsWith('--')) : []);
 const named = new Set(args.filter(a => !a.startsWith('--') && !escalate.has(a)));
-const selected = manifest.filter(item => (named.size === 0 && escalate.size === 0) || named.has(item.name) || escalate.has(item.name));
+const field = JSON.parse(await readFile('src/data/field-photos.json', 'utf8'));
+for (const name of [...named, ...escalate].filter(name => Object.hasOwn(field, name))) {
+  console.log(`· ${name}: supplied field photo takes precedence, skipping generation.`);
+}
+const selected = manifest.filter(item => !Object.hasOwn(field, item.name)).filter(item => (named.size === 0 && escalate.size === 0) || named.has(item.name) || escalate.has(item.name));
 const unknown = [...named, ...escalate].filter(name => !manifest.some(item => item.name === name));
 if (unknown.length) { console.error(`Unknown asset(s): ${unknown.join(', ')}`); process.exit(1); }
 
@@ -41,7 +45,7 @@ async function optimise(item, route) {
       .webp({ quality: w <= 480 ? imageConfig.webpQuality - 4 : imageConfig.webpQuality, effort: 5 })
       .toFile(`${imageConfig.paths.public}/${item.name}-${w}.webp`);
   }
-  return { src: `gen/${item.name}`, widths, width, height, alt: item.alt, model: route?.model, quality: route?.quality };
+  return { src: `generated/${item.name}`, widths, width, height, alt: item.alt, model: route?.model, quality: route?.quality };
 }
 
 async function main() {
@@ -54,6 +58,7 @@ async function main() {
     return;
   }
 
+  if (plan.length === 0) return;
   await mkdir(imageConfig.paths.masters, { recursive: true });
   await mkdir(imageConfig.paths.public, { recursive: true });
   const registry = await loadRegistry();

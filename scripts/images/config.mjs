@@ -29,7 +29,7 @@ export const imageConfig = Object.freeze({
   maxRetries: 3,
   paths: Object.freeze({
     masters: 'assets/generated',
-    public: 'public/images/gen',
+    public: 'public/assets/services/generated',
     registry: 'src/data/generated-images.json',
   }),
 });

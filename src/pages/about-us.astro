@@ -8,6 +8,7 @@ import Process from '../components/Process.astro';
 import ContactCTA from '../components/ContactCTA.astro';
 import { business } from '../data/business';
 import { featuredServices, services, servicePath } from '../data/services';
+const crumbs = [{ title: 'About Us' }];
 const philosophy = [
   { title: 'Professional', text: 'A personnel-focused approach that recognises the importance of presentation, communication and clear responsibilities.' },
   { title: 'Reliable', text: 'Discussing the details from the outset: the location, timing, scope and expectations for your service arrangement.' },
@@ -15,8 +16,8 @@ const philosophy = [
 ];
 const families = [...featuredServices, ...services.filter(s => !featuredServices.includes(s))];
 ---
-<Layout title="About Us — Professional Driver & Security Personnel" description="Meet JSS Elite Group India: professional driver, chauffeur, valet and security personnel services for personal, corporate and event needs in Delhi NCR.">
-  <PageHero crumbs={[{ title: 'About Us' }]} eyebrow={business.name} title="People at the heart of" accent="every service." lead="Professional drivers, chauffeurs, valet and security personnel — for your journeys, your business and your important moments." image={{ name: 'team', alt: 'Chauffeurs and a security officer in dark suits standing beside black sedans', position: '50% 35%', label: 'Professional • Reliable • Trusted', icon: 'shield' }}>
+<Layout title="About Our Driver & Security Team" breadcrumbs={crumbs} description="Meet JSS Elite Group India: professional driver, chauffeur, valet and security personnel services for personal, corporate and event needs in Delhi NCR.">
+  <PageHero crumbs={crumbs} eyebrow={business.name} title="People at the heart of" accent="every service." lead="Professional drivers, chauffeurs, valet and security personnel — for your journeys, your business and your important moments." image={{ name: 'team', alt: 'JSS security personnel in navy uniforms and orange lanyards standing by a building entrance', position: '50% 35%', label: 'Professional • Reliable • Trusted', icon: 'shield' }}>
     <Buttons />
   </PageHero>
 

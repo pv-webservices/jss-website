@@ -1,0 +1,60 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import { business } from '../data/business';
+import { terms, type TermsLang } from '../data/terms';
+const crumbs = [{ title: 'Terms & Conditions' }];
+const langs: { code: TermsLang; label: string; htmlLang: string }[] = [
+  { code: 'en', label: 'English', htmlLang: 'en-IN' },
+  { code: 'hi', label: 'हिन्दी', htmlLang: 'hi' },
+];
+---
+<Layout title="Terms & Conditions" description="Terms & conditions, company rules and disclaimer for JSS Elite Group India’s driver, chauffeur, valet parking, bouncer, PSO and security services." breadcrumbs={crumbs}>
+  <PageHero crumbs={crumbs} eyebrow="Company rules & disclaimer" title="Terms &" accent="conditions." lead="Please read these terms before booking a service, making a payment or arranging an employee’s joining." />
+  <section class="section">
+    <div class="wrap terms" data-terms>
+      <div class="terms-lang" role="group" aria-label="Choose language / भाषा चुनें">
+        {langs.map(l => <button type="button" lang={l.htmlLang} data-terms-lang={l.code} aria-pressed={l.code === 'en' ? 'true' : 'false'}>{l.label}</button>)}
+      </div>
+      {langs.map(l => {
+        const copy = terms[l.code];
+        return (
+          <article class="prose terms-body" lang={l.htmlLang} data-terms-panel={l.code} hidden={l.code !== 'en'}>
+            <header class="terms-head">
+              <h2>{copy.heading}</h2>
+              <p>{copy.services}</p>
+            </header>
+            {copy.sections.map(s => (
+              <section class="terms-section" aria-labelledby={`${l.code}-${s.id}`}>
+                <h3 id={`${l.code}-${s.id}`}>{s.title}</h3>
+                {s.subtitle && <p class="terms-subtitle">{s.subtitle}</p>}
+                {s.paragraphs?.map(p => <p>{p}</p>)}
+                {s.items && <ol>{s.items.map(i => <li>{i}</li>)}</ol>}
+                {s.note && <p class="terms-note"><strong>{s.note.label}:</strong> {s.note.text}</p>}
+              </section>
+            ))}
+            <aside class="terms-company" aria-label={copy.companyHeading}>
+              <span class="eyebrow">{copy.companyHeading}</span>
+              <strong>{business.name}</strong>
+              <p class="terms-tagline">{business.tagline}</p>
+              <p>Professional Driver &amp; Chauffeur Services</p>
+              <p>Valet Parking | Outstation Driver | Monthly Driver | Bouncer | PSO | Security Services</p>
+              <p>{copy.contactLabel}: <a href={business.phoneLink}>{business.phoneDisplay}</a></p>
+              <p>{copy.emailLabel}: <a href={`mailto:${business.email}`}>{business.email}</a></p>
+            </aside>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Layout>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-terms]');
+  const buttons = root?.querySelectorAll<HTMLButtonElement>('[data-terms-lang]') ?? [];
+  const panels = root?.querySelectorAll<HTMLElement>('[data-terms-panel]') ?? [];
+  const show = (lang: string) => {
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.termsLang === lang)));
+    panels.forEach(p => { p.hidden = p.dataset.termsPanel !== lang; });
+  };
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.termsLang ?? 'en')));
+</script>

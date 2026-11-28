@@ -9,7 +9,7 @@ import FAQ from '../components/FAQ.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import ContactCTA from '../components/ContactCTA.astro';
 import { services, servicePath, groupLabels } from '../data/services';
-import { business, whatsapp } from '../data/business';
+import { business, enquiryMessage, whatsapp } from '../data/business';
 import { fieldGallery } from '../data/field-gallery';
 export function getStaticPaths() { return services.map(service => ({ params: { service: service.slug }, props: { service } })); }
 const { service } = Astro.props;
@@ -19,10 +19,11 @@ const overviewTitle = isSecurity ? ['The right conversation.', 'A clear service 
 const usesTitle = { monthly: 'A part of your routine.', hourly: 'A few hours. Many possibilities.', valet: 'Every arrival sets the tone.', outstation: 'A journey planned around you.' }[service.theme] ?? 'Professional support for your plans.';
 const briefTitle = service.theme === 'outstation' ? 'Let’s plan the complete itinerary.' : isSecurity ? 'Start with a clear brief.' : service.theme === 'hourly' ? 'Make the most of your time.' : 'A few details make all the difference.';
 const gallery = fieldGallery[service.slug];
-const enquiry = `Hello JSS Elite Group India, I would like to enquire about ${service.title}.`;
+const crumbs = [{ title: 'Our Services', url: '/our-services/' }, { title: service.short }];
+const enquiry = enquiryMessage(service.title);
 ---
-<Layout title={`${service.title} in Delhi NCR`} description={`${service.intro} Contact JSS Elite Group India on 9711161009 to discuss availability, scope and service arrangements.`} service={service.title}>
-  <PageHero crumbs={[{ title: 'Our Services', url: '/our-services/' }, { title: service.short }]} eyebrow={service.title} title={service.heading} accent={service.accent} lead={service.intro} image={{ name: service.image, alt: service.alt, position: service.position, label: service.short, icon: service.icon }}>
+<Layout title={`${service.short} in Delhi NCR`} description={service.intro} service={service.title} breadcrumbs={crumbs}>
+  <PageHero crumbs={crumbs} eyebrow={service.title} title={service.heading} accent={service.accent} lead={service.intro} image={{ name: service.image, alt: service.alt, position: service.position, label: service.short, icon: service.icon }}>
     <Buttons message={enquiry} />
     <div class="chips"><span class="chip"><Icon name="pin" size={14} />{business.area}</span><span class="chip"><Icon name={service.icon} size={14} />{groupLabels[service.group]}</span></div>
   </PageHero>
@@ -82,7 +83,7 @@ const enquiry = `Hello JSS Elite Group India, I would like to enquire about ${se
       <h2 class="title-lg">{briefTitle}</h2>
       <p class="copy">Share these details to help our team discuss your requirement. Availability, scope and charges are confirmed directly before an arrangement is finalised.</p>
       <Buttons compact tone="light" message={enquiry} />
-      <a href={`mailto:${business.email}?subject=${encodeURIComponent(`${service.title} enquiry`)}`} class="link-arrow">Prefer email? Write to us <Icon name="arrow" size={18} /></a>
+      <a href={business.phoneLink} class="link-arrow">Call our team <Icon name="arrow" size={18} /></a>
     </div>
     <div class="brief-card" data-reveal style="--delay:120ms"><h3>Your enquiry checklist</h3><ol>{service.brief.map((item, i) => <li><span>0{i + 1}</span>{item}<Icon name="check" size={18} /></li>)}</ol></div>
   </div></section>

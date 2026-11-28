@@ -8,13 +8,13 @@ import field from '../data/field-photos.json';
 interface GeneratedImage { src: string; widths: number[]; width: number; height: number; }
 interface Props { name: string; alt: string; class?: string; hero?: boolean; position?: string; sizes?: string; }
 
-const STOCK_FALLBACK: Record<string, string> = { team: 'about', portrait: 'chauffeur' };
+const STOCK_FALLBACK: Record<string, string> = { team: 'corporate', portrait: 'hero', chauffeur: 'hero' };
 const STOCK_WIDTHS = [480, 960, 1600];
 
 const { name, alt, class: className = '', hero = false, position, sizes = '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 40vw' } = Astro.props;
 const gen = (field as Record<string, GeneratedImage>)[name] ?? (generated as Record<string, GeneratedImage>)[name];
 const stock = STOCK_FALLBACK[name] ?? name;
-const base = gen ? `/images/${gen.src}` : `/images/${stock}`;
+const base = gen ? `/assets/services/${gen.src}` : `/assets/services/stock/${stock}`;
 const widths = gen ? gen.widths : STOCK_WIDTHS;
 const mid = widths[Math.min(1, widths.length - 1)];
 const width = gen?.width ?? 1600;

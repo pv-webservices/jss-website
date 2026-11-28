@@ -82,14 +82,17 @@
 .form-fields :where(input, select, textarea):focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 154, 62, .18); }
 .form-fields :where(input, textarea)::placeholder { color: #8b958f; }
 .field-hint { display: block; font-size: .75rem; color: var(--muted); margin-top: 6px; }
-.honey-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.field-error { color: #a12624; display: block; font-size: .82rem; font-weight: 700; margin-top: 5px; }
+.enquiry-form [aria-invalid="true"] { border-color: #a12624; }
+.enquiry-form [hidden] { display: none; }
 .form-privacy { font-size: .78rem; color: var(--muted); margin: 18px 0; }
 .form-privacy a { color: var(--emerald-700); text-decoration: underline; text-underline-offset: 3px; }
 .form-submit { width: 100%; }
 .form-feedback { font-size: .88rem; font-weight: 600; color: var(--emerald-700); margin-top: 12px; min-height: 1px; }
 .draft-actions { margin-top: 14px; display: grid; gap: 10px; padding: 16px; border-radius: var(--r-md); background: #edf6f0; border: 1px solid rgba(18, 122, 76, .25); }
 .draft-actions[hidden] { display: none; }
-.draft-actions p { font-size: .82rem; color: var(--muted); }
+.manual-copy textarea { display: block; width: 100%; margin-top: 6px; }
+.form-fallback { margin-block: 12px 0; }
 @media (max-width: 520px) { .form-fields { grid-template-columns: 1fr; } }
 
 /* ───────── FAQ ───────── */

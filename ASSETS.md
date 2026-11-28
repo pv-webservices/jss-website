@@ -2,19 +2,19 @@
 
 ## Supplied assets
 
-- `public/website logo.jpeg`: supplied company logo, preserved unchanged. WebP and social-preview derivatives use the same artwork and aspect ratio.
+- `assets/brand/jss-elite-group-logo-original.jpg`: supplied company logo, preserved byte for byte. Public logo and sharing derivatives are in `public/assets/brand/`. The favicon is a square crop of the approved JSS lettering.
 - `F:/Z-Clients/Indian Clients/Business Website Clients/jss-website/JSS Elite Group Homepage UI.png`: supplied visual reference. Used for composition, palette, curved gold section transitions, overlapping service navigation and emerald service grid. Its incidental text, testimonials, credentials and location claims were not copied.
 - Pasted development document: treated as reference material accompanying the user's build request. The user's directly supplied company name, services, contacts and service area remain the factual source of truth.
 
 ## Company photography
 
-Twelve photographs supplied by JSS Elite Group India are used for the service heroes, the homepage collage and a "From the field" gallery on the valet, bouncer and PSO pages. Originals are in `assets/field/`; `npm run images:field` writes responsive WebP files to `public/images/field/` and `src/data/field-photos.json`. `<Photo>` prefers these over generated or stock images, so the names `valet`, `bouncer`, `pso`, `security`, `driver` and `team` now resolve to company photos. Gallery selection and alt text live in `src/data/field-gallery.ts`. Several photos show vehicle number plates and one shows armed personnel; confirm the client is comfortable with both before launch.
+Twelve photographs supplied by JSS Elite Group India are used for the service heroes, the homepage collage and field galleries, including Events. Originals are in `assets/field/`. `npm run images:field` writes WebP files to `public/assets/services/field/` and updates `src/data/field-photos.json`. `<Photo>` prefers these over generated or stock images. The aliases `valet`, `bouncer`, `pso`, `security`, `driver` and `team` resolve to company photos. Gallery selection and alt text live in `src/data/field-gallery.ts` and the Events page. Several photos show vehicle number plates and one shows armed personnel. Confirm the client is comfortable with both before launch.
 
 ## Illustrative stock photography
 
 Stock images communicate service settings; they do not identify JSS employees, clients, owned vehicles or actual company events. Images are downloaded locally and served as responsive WebP files. None are relabelled as company photography.
 
-Pexels permits website use under its [Pexels License](https://www.pexels.com/license/). Photography is used as contextual editorial imagery, without claims of endorsement or ownership. Source images are retained in `assets/stock/` and responsive derivatives in `public/images/`.
+Pexels permits website use under its license. Photography is used as contextual editorial imagery, without claims of endorsement or ownership. Source images are retained in `assets/stock/` and current fallback derivatives in `public/assets/services/stock/`. [Pexels License](https://www.pexels.com/license/)
 
 | Photo | Photographer | Use |
 | --- | --- | --- |

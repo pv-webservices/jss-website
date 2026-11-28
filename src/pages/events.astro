@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Photo from '../components/Photo.astro';
+import Icon from '../components/Icon.astro';
+import Buttons from '../components/Buttons.astro';
+import PageHero from '../components/PageHero.astro';
+import Process from '../components/Process.astro';
+import FAQ from '../components/FAQ.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import { business, enquiryMessage, eventStaffing } from '../data/business';
+import { findService } from '../data/services';
+
+const EVENT_SERVICE_SLUGS = ['valet-parking', 'bouncer-event-security', 'security-services', 'pso-security-services', 'chauffeur-services', 'driver-services'];
+const eventServices = EVENT_SERVICE_SLUGS.map(findService);
+
+const occasions = [
+  { icon: 'sparkle', title: 'Weddings & receptions', text: 'Valet, entry management and security personnel for wedding functions, sangeet, receptions and family celebrations.' },
+  { icon: 'briefcase', title: 'Corporate events', text: 'Personnel for conferences, product launches, annual days, offsites and client gatherings.' },
+  { icon: 'people', title: 'Private parties', text: 'Bouncers and guest-arrival support for birthdays, anniversaries and invitation-only gatherings.' },
+  { icon: 'star', title: 'Concerts & public gatherings', text: 'Crowd and entry personnel for performances, exhibitions, college fests and community events.' },
+  { icon: 'person', title: 'VIP & guest movement', text: 'PSO and chauffeur support for VIP guests, speakers, performers and family members.' },
+  { icon: 'parking', title: 'Venue & hotel functions', text: 'Valet and parking personnel for banquet halls, farmhouses, hotels and restaurants.' },
+];
+
+const highlights = ['Valet parking & guest arrivals', 'Bouncers & entry management', 'Event security personnel', 'PSO for VIP guests', 'Chauffeurs for guest movement'];
+
+const brief = ['Type of event and venue location', 'Event date, timings and duration', 'Expected number of guests and vehicles', 'Services and personnel roles required', 'Dress code or any specific instructions'];
+
+const eventFaqs = [
+  { q: 'Can I book more than one service for the same event?', a: 'Yes. Many events combine valet parking, bouncers, security personnel and chauffeurs. Share your full requirement and our team will discuss a combined arrangement.' },
+  { q: 'How early should I enquire for an event?', a: 'As early as possible, especially during the wedding season and for large gatherings. Contact our team with your date to discuss availability.' },
+  { q: 'Do you cover events outside Delhi NCR?', a: `Our service area is ${business.area}. Share your venue location and our team will confirm availability for your event.` },
+  { q: 'What does the event staffing cost?', a: 'Charges depend on the services, number of personnel, duration and location. These are discussed and confirmed directly with our team before the arrangement is finalised.' },
+];
+
+const gallery = [
+  { name: 'field-valet-1', alt: 'Valet attendants in white shirts, black ties and JSS Elite Group India caps beside a valet car parking sign' },
+  { name: 'field-bouncer-2', alt: 'Seven event security personnel in black shirts and trousers standing with arms folded outside a venue at night' },
+  { name: 'field-valet-2', alt: 'Valet attendants standing behind a JSS Elite Group India valet parking sign at an evening venue' },
+  { name: 'field-bouncer-3', alt: 'Event security personnel in black shirts and trousers standing together in a marble hotel lobby' },
+];
+
+const crumbs = [{ title: 'Events' }];
+const enquiry = enquiryMessage(eventStaffing);
+---
+<Layout title="Event Staffing & Security in Delhi NCR" breadcrumbs={crumbs} description="Valet parking, bouncers, event security, PSO and chauffeur personnel for weddings, corporate events, parties and concerts in Delhi NCR." service={eventStaffing}>
+  <PageHero crumbs={crumbs} eyebrow="Event staffing & support" title="Your event." accent="Professionally staffed." lead="Valet parking, bouncers, security personnel and chauffeurs for weddings, corporate events, parties and gatherings across Delhi NCR." image={{ name: 'bouncer', alt: 'Event security personnel in black shirts standing with arms folded in front of a brightly decorated evening venue', position: '50% 40%', label: 'Weddings • Corporate • Parties', icon: 'people' }}>
+    <Buttons message={enquiry} />
+    <div class="chips"><span class="chip"><Icon name="pin" size={14} />{business.area}</span><span class="chip"><Icon name="calendar" size={14} />One-day & multi-day events</span></div>
+  </PageHero>
+
+  <section class="section"><div class="wrap overview-grid">
+    <div data-reveal><span class="eyebrow">One team for your event</span><h2 class="title-lg" style="margin-top:18px">Every role covered. <em>One point of contact.</em></h2></div>
+    <div class="overview-body" data-reveal style="--delay:100ms">
+      <p class="lead">From the moment guests arrive to the last car leaving, a well-run event depends on the people on the ground. JSS Elite Group India provides valet, entry, security and driver personnel for events of every size — arranged together, through a single conversation.</p>
+      <ul class="fit-list">{highlights.map(h => <li class="chip"><Icon name="check" size={14} />{h}</li>)}</ul>
+      <a href="#enquire" class="link-arrow">Plan your event staffing <Icon name="arrow" size={18} /></a>
+    </div>
+  </div></section>
+
+  <section class="section on-dark pattern-lines"><div class="wrap">
+    <div class="section-head center" data-reveal><span class="eyebrow">Events we support</span><h2 class="title-lg">Whatever the occasion. <em>The right personnel.</em></h2></div>
+    <div class="use-grid">{occasions.map((o, i) => <article class="use-card" data-reveal style={`--delay:${(i % 3) * 90}ms`}><span class="num">0{i + 1}</span><span class="icon-badge"><Icon name={o.icon} size={24} /></span><h3>{o.title}</h3><p>{o.text}</p></article>)}</div>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="section-head split" data-reveal><div><span class="eyebrow">Services for your event</span><h2 class="title-lg" style="margin-top:18px">Combine what you need. <em>We’ll coordinate the rest.</em></h2></div><p class="copy">Choose one service or combine several for the same occasion.</p></div>
+    <div class="related-grid">{eventServices.map((s, index) => <ServiceCard service={s} index={index} />)}</div>
+  </div></section>
+
+  <section class="section on-paper"><div class="wrap">
+    <div class="section-head center" data-reveal><span class="eyebrow">From the field</span><h2 class="title-lg">Our team, <em>at events.</em></h2></div>
+    <div class="field-gallery" style="--shot-ratio:4 / 3">{gallery.map((shot, i) => <figure data-reveal style={`--delay:${i * 90}ms`}><Photo name={shot.name} alt={shot.alt} sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 31vw" /></figure>)}</div>
+  </div></section>
+
+  <section class="section on-sand"><div class="wrap brief-grid">
+    <div class="brief-copy" data-reveal>
+      <span class="eyebrow">Before we speak</span>
+      <h2 class="title-lg">Tell us about your event.</h2>
+      <p class="copy">Share these details to help our team plan the right personnel. Availability, scope and charges are confirmed directly before an arrangement is finalised.</p>
+      <Buttons compact tone="light" message={enquiry} />
+      <a href={business.phoneLink} class="link-arrow">Call our team <Icon name="arrow" size={18} /></a>
+    </div>
+    <div class="brief-card" data-reveal style="--delay:120ms"><h3>Your event checklist</h3><ol>{brief.map((item, i) => <li><span>0{i + 1}</span>{item}<Icon name="check" size={18} /></li>)}</ol></div>
+  </div></section>
+
+  <Process />
+  <FAQ faqs={eventFaqs} title="Your event staffing questions, answered." />
+  <ContactCTA service={eventStaffing} />
+</Layout>

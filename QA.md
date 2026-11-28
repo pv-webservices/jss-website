@@ -1,4 +1,6 @@
-# Local development and QA report
+# Historical development and QA report
+
+This record describes the October build. See [Stage 1 implementation and verification](docs/STAGE-1-REPORT.md) for current behavior and release status.
 
 Verified 11 October 2026 against the static production build served at `http://127.0.0.1:4322/`. The editable local preview is `http://127.0.0.1:4321/` while its development server is running.
 
@@ -51,7 +53,7 @@ Saved evidence: [summary](output/lighthouse-summary.json), [homepage mobile](out
 
 The form validates the visitor's details and prepares an encoded WhatsApp enquiry. It explicitly says the message has not been sent; the visitor must open WhatsApp and send it. Editing the details removes the prepared draft. Invalid mobile numbers, missing values and honeypot input are rejected. No website database or browser storage retains those details.
 
-Live email delivery and automated callbacks are not configured or verified. A backend or form provider must be selected, activated and tested with an actual delivered enquiry before claiming submission delivery.
+Email delivery and automated callbacks were outside this historical test. The current enquiry form uses WhatsApp only.
 
 Instagram, Facebook and Google Business Profile links are ready for confirmed profile URLs through `.env.example`; they are hidden until supplied. A map needs a confirmed business address. Other-location availability, charges and service arrangements are discussed directly with the business rather than promised by the website.
 

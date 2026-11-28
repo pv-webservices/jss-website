@@ -3,26 +3,53 @@ import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const base = process.env.QA_URL || 'http://127.0.0.1:4322';
-const routes = ['/', '/about-us/', '/our-services/', '/driver-services/', '/chauffeur-services/', '/valet-parking/', '/pso-security-services/', '/bouncer-event-security/', '/security-services/', '/monthly-driver/', '/outstation-driver/', '/hourly-driver/', '/corporate-personal-drivers/', '/contact-us/', '/privacy-policy/', '/404.html'];
-const widths = [1440, 1024, 768, 390, 320];
+const stage1 = process.argv.includes('--stage1');
+const routes = ['/', '/about-us/', '/our-services/', '/events/', '/driver-services/', '/chauffeur-services/', '/valet-parking/', '/pso-security-services/', '/bouncer-event-security/', '/security-services/', '/monthly-driver/', '/outstation-driver/', '/hourly-driver/', '/corporate-personal-drivers/', '/contact-us/', '/privacy-policy/', '/terms-and-conditions/', '/404.html'];
+const widths = stage1 ? [1440, 390, 320] : [1440, 1024, 768, 390, 320];
 await mkdir('output/playwright', { recursive: true });
-const report = { matrices: [], accessibility: [], interactions: [], reducedMotion: [], noJavaScript: [], crossBrowser: [], errors: [], screenshotPaths: [] };
+const report = { matrices: [], http: [], accessibility: [], interactions: [], reducedMotion: [], noJavaScript: [], crossBrowser: [], errors: [], screenshotPaths: [] };
 const browser = await chromium.launch();
 const context = await browser.newContext();
+const handoffs = [];
+await context.route('https://wa.me/**', async route => {
+  handoffs.push(new URL(route.request().url()));
+  await route.fulfill({ contentType: 'text/plain', body: 'WhatsApp navigation intercepted for local QA.' });
+});
 const page = await context.newPage();
+page.setDefaultTimeout(15000);
 let current = '';
 page.on('pageerror', error => report.errors.push(`${current}: ${error.message}`));
 page.on('console', message => { if (message.type() === 'error') report.errors.push(`${current}: console: ${message.text()}`); });
 page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/404.html')) report.errors.push(`${current}: HTTP ${response.status()} ${response.url()}`); });
 async function revealAll(target) {
   await target.evaluate(async () => {
+    const waitForImage = image => Promise.race([
+      new Promise(resolve => image.addEventListener('load', resolve, { once: true })),
+      new Promise(resolve => setTimeout(resolve, 900)),
+    ]);
     for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise(resolve => setTimeout(resolve, 45)); }
+    const bento = document.querySelector('.bento');
+    if (bento && bento.scrollWidth > bento.clientWidth) {
+      for (const tile of bento.querySelectorAll('.tile')) {
+        tile.scrollIntoView({ block: 'center', inline: 'start', behavior: 'instant' });
+        const image = tile.querySelector('img');
+        if (image && !image.complete) await waitForImage(image);
+      }
+      bento.scrollTo({ left: 0, behavior: 'instant' });
+    }
+    for (const image of document.images) {
+      if (image.complete || !image.getClientRects().length) continue;
+      image.scrollIntoView({ block: 'center', behavior: 'instant' });
+      if (!image.complete) await waitForImage(image);
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
   });
   await target.waitForTimeout(800);
 }
 async function pageFacts(target) { return target.evaluate(() => ({
   h1: document.querySelectorAll('h1').length,
+  form: Boolean(document.querySelector('[data-enquiry-form]')),
+  prefilledService: document.querySelector('#service-required')?.value || '',
   overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   missingImages: [...document.images].filter(image => !image.complete || image.naturalWidth === 0).map(image => image.getAttribute('src')),
   emptyLinks: [...document.querySelectorAll('a')].filter(link => link.getAttribute('href') === '#').length,
@@ -36,10 +63,10 @@ for (const route of routes) {
     await page.evaluate(() => document.fonts.ready);
     await revealAll(page);
     const facts = await pageFacts(page);
-    const pass = facts.h1 === 1 && !facts.overflow && !facts.missingImages.length && !facts.emptyLinks;
+    const pass = response.status() === 200 && facts.h1 === 1 && !facts.overflow && !facts.missingImages.length && !facts.emptyLinks;
     report.matrices.push({ route, width, status: response.status(), ...facts, pass });
     if (!pass) console.log('FAIL', current, JSON.stringify(facts));
-    if ([1440, 390].includes(width)) {
+    if (!stage1 && [1440, 390].includes(width)) {
       const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
       report.accessibility.push({ route, width, violations: axe.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) })) });
       if (axe.violations.length) console.log('AXE', current, axe.violations.map(v => v.id).join(', '));
@@ -53,6 +80,7 @@ for (const route of routes) {
   console.log(`Checked ${route} at ${widths.length} widths.`);
   await writeFile('output/playwright/qa-report-in-progress.json', JSON.stringify(report, null, 2));
 }
+console.log('Checking navigation, enquiries and HTTP responses.');
 await page.setViewportSize({ width: 390, height: 844 });
 current = 'mobile menu';
 await page.goto(base, { waitUntil: 'networkidle' });
@@ -64,48 +92,179 @@ await page.getByRole('button', { name: 'Open navigation' }).click();
 await page.getByRole('navigation', { name: 'Mobile main navigation' }).getByRole('link', { name: /Contact Us/ }).click();
 await page.waitForURL('**/contact-us/');
 report.interactions.push({ name: 'Mobile menu navigation reaches Contact Us', pass: page.url().endsWith('/contact-us/') });
+await page.goBack({ waitUntil: 'domcontentloaded' });
+report.interactions.push({ name: 'Back returns to the homepage with mobile navigation closed', pass: new URL(page.url()).pathname === '/' && await page.locator('#mobile-menu').isHidden() });
+await page.goForward({ waitUntil: 'domcontentloaded' });
+report.interactions.push({ name: 'Forward restores Contact Us', pass: new URL(page.url()).pathname === '/contact-us/' });
+await page.setViewportSize({ width: 1100, height: 844 });
+await page.getByRole('button', { name: 'Open navigation' }).click();
+await page.setViewportSize({ width: 1110, height: 844 });
+report.interactions.push({ name: 'Mobile menu stays open while resizing within its breakpoint', pass: await page.locator('#mobile-menu').isVisible() });
+await page.setViewportSize({ width: 1200, height: 844 });
+await page.locator('#mobile-menu').waitFor({ state: 'hidden' });
+report.interactions.push({ name: 'Mobile menu closes when the desktop navigation takes over', pass: await page.locator('#mobile-menu').isHidden()
+  && await page.getByRole('navigation', { name: 'Main navigation', exact: true }).isVisible() });
 await page.setViewportSize({ width: 1440, height: 950 });
 await page.goto(base, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: 'Show all services' }).focus();
 await page.keyboard.press('Enter');
-report.interactions.push({ name: 'Keyboard opens service dropdown', pass: await page.locator('#services-dropdown').isVisible() });
+report.interactions.push({ name: 'Keyboard opens service dropdown and focuses its first link', pass: await page.locator('#services-mega').isVisible()
+  && await page.locator('#services-mega a').first().evaluate(el => document.activeElement === el) });
 await page.keyboard.press('Escape');
-report.interactions.push({ name: 'Escape closes service dropdown', pass: await page.locator('#services-dropdown').isHidden() });
-await page.locator('.faq-list summary').first().click();
-report.interactions.push({ name: 'FAQ expands', pass: await page.locator('.faq-list details').first().evaluate(el => el.open) });
+report.interactions.push({ name: 'Escape closes service dropdown', pass: await page.locator('#services-mega').isHidden() });
+await page.goto(base + '/contact-us/', { waitUntil: 'networkidle' });
+await page.locator('.faq-list summary').nth(1).click();
+report.interactions.push({ name: 'FAQ expands', pass: await page.locator('.faq-list details').nth(1).evaluate(el => el.open) });
+
 current = 'enquiry form';
-await page.goto(`${base}/contact-us/?service=Monthly%20Driver`, { waitUntil: 'networkidle' });
-report.interactions.push({ name: 'Service query prefills form', pass: await page.locator('#service-required').inputValue() === 'Monthly Driver' });
-await page.getByRole('button', { name: 'Prepare WhatsApp enquiry' }).click();
-report.interactions.push({ name: 'Empty form cannot prepare a draft', pass: await page.locator('.draft-actions').isHidden() });
-await page.getByLabel('Full name').fill('QA Synthetic Enquiry');
-await page.getByLabel('Mobile number').fill('123');
-await page.getByLabel('Service location').fill('Delhi NCR - QA only');
-await page.getByRole('button', { name: 'Prepare WhatsApp enquiry' }).click();
-report.interactions.push({ name: 'Invalid phone rejected', pass: await page.locator('#mobile-number').evaluate(el => !el.validity.valid) && await page.locator('.draft-actions').isHidden() });
-await page.getByLabel('Mobile number').fill('+91 90000 00000');
-await page.getByLabel('Your requirement').fill('Synthetic local QA. No message is sent.');
-await page.getByRole('button', { name: 'Prepare WhatsApp enquiry' }).click();
-const draftHref = await page.locator('.draft-link').getAttribute('href');
-const draft = draftHref ? new URL(draftHref) : null;
-report.interactions.push({ name: 'Valid enquiry prepares correct WhatsApp destination and details', pass: draft?.pathname === '/919711161009' && draft.searchParams.get('text').includes('QA Synthetic Enquiry') && draft.searchParams.get('text').includes('Monthly Driver') && draft.searchParams.get('text').includes('+919000000000') });
-report.interactions.push({ name: 'Draft clearly says not sent', pass: (await page.locator('.form-feedback').textContent()).includes('has not been sent') });
-await page.getByLabel('Full name').fill('QA Updated Synthetic Name');
-report.interactions.push({ name: 'Editing invalidates stale draft', pass: await page.locator('.draft-actions').isHidden() && (await page.locator('.draft-link').getAttribute('href')) === 'https://wa.me/919711161009' });
-await page.locator('#website').fill('spam-example');
-await page.getByRole('button', { name: 'Prepare WhatsApp enquiry' }).click();
-report.interactions.push({ name: 'Honeypot blocks draft preparation', pass: await page.locator('.draft-actions').isHidden() });
+const record = (name, pass) => report.interactions.push({ name, pass: Boolean(pass) });
+const submit = page.getByRole('button', { name: 'Enquire on WhatsApp' });
+const name = page.getByLabel('Full name');
+const phone = page.getByLabel('Phone number');
+const location = page.getByLabel('Service location');
+const message = page.getByLabel('Your requirement');
+const select = page.getByLabel('Service required');
+const actions = page.locator('.draft-actions');
+const draftLink = page.locator('.draft-link');
+const feedback = page.locator('.form-feedback');
+const formRoutes = routes.filter(route => !['/privacy-policy/', '/terms-and-conditions/', '/404.html'].includes(route));
+record('All expected routes render an enquiry form', formRoutes.every(route => report.matrices.some(row => row.route === route && row.form))
+  && report.matrices.every(row => !row.form || formRoutes.includes(row.route)));
+const contextualRoutes = formRoutes.filter(route => !['/', '/about-us/', '/our-services/', '/contact-us/'].includes(route));
+record('Every service and Events form has its own preselected context', contextualRoutes.every(route => report.matrices.some(row => row.route === route && row.prefilledService))
+  && new Set(report.matrices.filter(row => contextualRoutes.includes(row.route)).map(row => row.prefilledService)).size === contextualRoutes.length);
+
+await page.goto(base + '/contact-us/', { waitUntil: 'networkidle' });
+await submit.focus();
+await page.keyboard.press('Enter');
+record('Keyboard submit shows four required-field errors and focuses Full name', await actions.isHidden()
+  && await page.locator('[aria-invalid="true"]').count() === 4
+  && await name.evaluate(el => document.activeElement === el)
+  && await page.locator('#service-error').isVisible());
+await name.fill('QA Synthetic & Co');
+await phone.fill('123');
+await select.selectOption('Monthly Driver');
+await location.fill('Delhi NCR');
+await submit.click();
+record('Invalid phone is announced and valid entries are preserved', await phone.getAttribute('aria-invalid') === 'true'
+  && await page.locator('#phone-error').isVisible() && await phone.evaluate(el => document.activeElement === el)
+  && await name.inputValue() === 'QA Synthetic & Co' && await location.inputValue() === 'Delhi NCR' && await actions.isHidden());
+
+await page.goto(base + '/contact-us/?service=Monthly%20Driver&qa_private=exclude#enquiry', { waitUntil: 'networkidle' });
+record('Recognised service query prefills the contact form', await select.inputValue() === 'Monthly Driver');
+await name.fill('QA Synthetic & Co');
+await phone.fill('+91 90000 00000');
+await location.fill('Delhi NCR');
+await message.fill('Availability for 2 people? 50% + café 🚗');
+await page.locator('[data-enquiry-form]').evaluate(form => {
+  const button = form.querySelector('.form-submit');
+  form.addEventListener('submit', () => {
+    queueMicrotask(() => { if (button instanceof HTMLButtonElement) button.click(); });
+  }, { once: true });
+});
+const [popup] = await Promise.all([page.waitForEvent('popup'), submit.click()]);
+await popup.waitForLoadState();
+const draftUrl = new URL(await draftLink.getAttribute('href'));
+const expected = [
+  'New website enquiry', 'Name: QA Synthetic & Co', 'Phone: +919000000000', 'Service: Monthly Driver',
+  'Location: Delhi NCR', 'Message: Availability for 2 people? 50% + café 🚗', `Source page: ${base}/contact-us/`,
+].join('\n');
+record('Submit opens an intercepted new tab with exact encoded message and query-free source', handoffs.length === 1
+  && handoffs[0].href === draftUrl.href && draftUrl.href === 'https://wa.me/919711161009?text=' + encodeURIComponent(expected));
+record('Status asks visitor to review and send in WhatsApp', (await feedback.textContent()).includes('Review and send'));
+await popup.close();
+await page.bringToFront();
+record('Consecutive activations do not open duplicate WhatsApp tabs', handoffs.length === 1 && context.pages().length === 1);
+
+await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+  configurable: true,
+  value: { writeText: async text => { document.querySelector('.form-feedback')?.setAttribute('data-qa-clipboard', text); } },
+}));
+await page.getByRole('button', { name: 'Copy enquiry message' }).click();
+await page.waitForFunction(() => document.querySelector('.form-feedback')?.textContent === 'Enquiry message copied.');
+record('Copy button passes the exact draft to the clipboard', await feedback.getAttribute('data-qa-clipboard') === expected);
+await message.fill('Edited details');
+record('Editing details clears stale draft and handoff controls', await actions.isHidden()
+  && !(new URL(await draftLink.getAttribute('href')).searchParams.get('text')).includes('QA Synthetic'));
+await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+  configurable: true,
+  value: { writeText: () => Promise.reject(new Error('QA clipboard unavailable')) },
+}));
+await context.setOffline(true);
+await page.waitForFunction(() => !navigator.onLine);
+await phone.fill('+44 7700 900000');
+await message.fill('  ');
+await submit.click();
+const offlineDraft = new URL(await draftLink.getAttribute('href')).searchParams.get('text');
+record('Offline shows retry and copy controls without opening a tab', !(await actions.isHidden())
+  && (await feedback.textContent()).includes('offline') && handoffs.length === 1);
+record('International number works and blank optional message is omitted', offlineDraft.includes('Phone: +447700900000')
+  && !offlineDraft.includes('Message:'));
+await page.getByRole('button', { name: 'Copy enquiry message' }).click();
+const manual = page.getByRole('textbox', { name: 'Enquiry message' });
+record('Clipboard failure exposes a selected read-only draft', await manual.isVisible() && await manual.inputValue() === offlineDraft
+  && await manual.evaluate(el => el instanceof HTMLTextAreaElement && el.readOnly && el.selectionStart === 0 && el.selectionEnd === el.value.length));
+record('Direct WhatsApp and phone fallback remain usable', await page.getByRole('link', { name: 'Chat directly on WhatsApp' }).getAttribute('href') !== draftUrl.href
+  && await page.locator('.form-fallback a[href="tel:+919711161009"]').count() === 1);
+await context.setOffline(false);
+
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(base + '/events/?service=Monthly%20Driver', { waitUntil: 'networkidle' });
+const eventChat = new URL(await page.locator('.mobile-contact-bar a[href*="wa.me"]').getAttribute('href'));
+record('Mobile Events CTAs use the page’s own context', await select.inputValue() === 'Event Staffing'
+  && eventChat.searchParams.get('text').includes('Event Staffing')
+  && await page.locator('.mobile-contact-bar a[href="#enquire"]').count() === 1
+  && await page.locator('.floating-whatsapp').isHidden());
+await name.fill('QA Mobile Visitor');
+await phone.fill('90000 00000');
+await location.fill('New Delhi');
+const [mobilePopup] = await Promise.all([page.waitForEvent('popup'), submit.click()]);
+await mobilePopup.waitForLoadState();
+record('Mobile-width Events form hands off Event Staffing with the correct source', handoffs.length === 2
+  && handoffs[1].searchParams.get('text').includes(`Service: Event Staffing
+Location: New Delhi
+Source page: ${base}/events/`));
+await mobilePopup.close();
+
+for (const path of ['/stage1-missing-page/', '/stage1-missing-page/nested/']) {
+  const response = await context.request.get(base + path);
+  const html = await response.text();
+  report.http.push({ path, status: response.status(), pass: response.status() === 404
+    && /Page <em>Not Found<\/em>/.test(html) && html.includes('noindex, follow') && !html.includes('rel="canonical"') });
+}
+const unslashedMissing = '/stage1-missing-page/nested';
+const unslashedResponse = await context.request.get(base + unslashedMissing);
+report.http.push({ path: unslashedMissing, status: unslashedResponse.status(), pass: unslashedResponse.status() === 404 });
+for (const [path, type] of [
+  ['/favicon.ico', /image\/(?:x-icon|vnd\.microsoft\.icon)/],
+  ['/favicon.svg', /image\/svg\+xml/],
+  ...[48, 96, 192, 512].map(size => [`/favicon-${size}x${size}.png`, /image\/png/]),
+  ['/apple-touch-icon.png', /image\/png/],
+  ['/site.webmanifest', /application\/manifest\+json/],
+]) {
+  const response = await context.request.get(base + path, { maxRedirects: 0 });
+  const contentType = response.headers()['content-type'];
+  report.http.push({ path, status: response.status(), contentType, pass: response.status() === 200 && type.test(contentType ?? '') });
+}
+
 await context.close();
 const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
 const reducedPage = await reduced.newPage();
 await reducedPage.goto(base, { waitUntil: 'networkidle' });
-report.reducedMotion.push({ name: 'Reduced motion exposes all content without pending reveals', pass: await reducedPage.locator('.reveal-pending').count() === 0 && await reducedPage.locator('.hero-copy h1').evaluate(el => getComputedStyle(el).animationName === 'none') });
+report.reducedMotion.push({ name: 'Reduced motion exposes all content and removes meaningful entrance animation', pass: await reducedPage.locator('.reveal-pending').count() === 0
+  && await reducedPage.locator('.hero-copy h1').evaluate(el => parseFloat(getComputedStyle(el).animationDuration) <= 0.00001) });
 await reduced.close();
 const nojs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 const nojsPage = await nojs.newPage();
 await nojsPage.goto(base, { waitUntil: 'networkidle' });
-report.noJavaScript.push({ name: 'Core content and telephone links exist without JavaScript', pass: await nojsPage.locator('h1').count() === 1 && await nojsPage.locator('.service-card').count() === 10 && await nojsPage.locator('a[href="tel:+919711161009"]').count() > 0 });
+report.noJavaScript.push({ name: 'Core content and telephone links exist without JavaScript', pass: await nojsPage.locator('h1').count() === 1 && await nojsPage.locator('.bento .tile:not(.tile-cta)').count() === 10 && await nojsPage.locator('a[href="tel:+919711161009"]').count() > 0 });
 report.noJavaScript.push({ name: 'Native fallback navigation works and form cannot submit accidentally', pass: await nojsPage.locator('.nojs-menu').count() === 1 && await nojsPage.locator('.form-submit').isDisabled() });
+await nojsPage.goto(base + '/contact-us/', { waitUntil: 'networkidle' });
+await nojsPage.getByLabel('Full name').fill('QA No JavaScript');
+await nojsPage.keyboard.press('Enter');
+report.noJavaScript.push({ name: 'No-JavaScript form has working link fallbacks and cannot navigate with visitor data', pass: nojsPage.url() === base + '/contact-us/'
+  && await nojsPage.locator('.form-fallback a[href^="https://wa.me/919711161009?text="]').count() === 1
+  && await nojsPage.locator('.form-fallback a[href="tel:+919711161009"]').count() === 1 });
 await nojs.close();
 await browser.close();
 for (const [name, engine] of [['Firefox', firefox], ['WebKit', webkit]]) {
@@ -113,13 +272,19 @@ for (const [name, engine] of [['Firefox', firefox], ['WebKit', webkit]]) {
   try {
     alternate = await engine.launch(); const altPage = await alternate.newPage({ viewport: { width: 390, height: 844 } });
     for (const route of ['/', '/our-services/', '/contact-us/']) {
-      await altPage.goto(`${base}${route}`, { waitUntil: 'networkidle' }); await revealAll(altPage);
-      const facts = await pageFacts(altPage); report.crossBrowser.push({ browser: name, route, ...facts, pass: !facts.overflow && !facts.missingImages.length && facts.h1 === 1 });
+      const response = await altPage.goto(`${base}${route}`, { waitUntil: 'networkidle' });
+      await altPage.evaluate(() => document.fonts.ready);
+      await revealAll(altPage);
+      const facts = await pageFacts(altPage);
+      const status = response.status();
+      report.crossBrowser.push({ browser: name, route, status, ...facts,
+        pass: status === 200 && !facts.overflow && !facts.missingImages.length && facts.h1 === 1 });
     }
   } catch (error) { report.crossBrowser.push({ browser: name, unavailable: String(error).slice(0,250) }); }
   finally { await alternate?.close(); }
 }
-await writeFile('output/playwright/qa-report.json', JSON.stringify(report, null, 2));
-const fails = report.matrices.filter(r => !r.pass).length + report.accessibility.filter(r => r.violations.length).length + report.interactions.filter(r => !r.pass).length + report.errors.length + report.crossBrowser.filter(r => r.pass === false).length;
-console.log(JSON.stringify({ viewportChecks: report.matrices.length, axeScans: report.accessibility.length, interactions: report.interactions, reducedMotion: report.reducedMotion, noJavaScript: report.noJavaScript, crossBrowser: report.crossBrowser, errors: report.errors, failedChecks: fails }, null, 2));
+await writeFile(stage1 ? 'output/playwright/stage1-report.json' : 'output/playwright/qa-report.json', JSON.stringify(report, null, 2));
+const fails = report.matrices.filter(r => !r.pass).length + report.accessibility.filter(r => r.violations.length).length + report.interactions.filter(r => !r.pass).length + report.errors.length + report.crossBrowser.filter(r => !r.pass).length
+  + [...report.http, ...report.noJavaScript, ...report.reducedMotion].filter(r => !r.pass).length;
+console.log(JSON.stringify({ viewportChecks: report.matrices.length, axeScans: report.accessibility.length, http: report.http, interactions: report.interactions, reducedMotion: report.reducedMotion, noJavaScript: report.noJavaScript, crossBrowser: report.crossBrowser, errors: report.errors, failedChecks: fails }, null, 2));
 if (fails) process.exitCode = 1;

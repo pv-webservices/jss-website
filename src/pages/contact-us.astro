@@ -5,15 +5,15 @@ import PageHero from '../components/PageHero.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import FAQ from '../components/FAQ.astro';
 import { business, whatsapp, socialLinks } from '../data/business';
+const crumbs = [{ title: 'Contact Us' }];
 const methods = [
-  { href: business.phoneLink, icon: 'phone', label: 'Primary mobile', value: '97111 61009' },
-  { href: business.alternateLink, icon: 'phone', label: 'Alternate mobile', value: '99111 56199' },
+  { href: business.phoneLink, icon: 'phone', label: 'Call our team', value: business.phoneDisplay },
   { href: whatsapp(), icon: 'whatsapp', label: 'WhatsApp', value: 'Start a conversation', external: true },
   { href: `mailto:${business.email}`, icon: 'mail', label: 'Email us', value: business.email },
 ];
 ---
-<Layout title="Contact Us — Driver & Security Service Enquiries" description="Contact JSS Elite Group India for driver, chauffeur, valet and security service enquiries. Call or WhatsApp 9711161009. Serving Delhi NCR & Other Locations.">
-  <PageHero crumbs={[{ title: 'Contact Us' }]} eyebrow="Let’s start a conversation" title="Tell us what you need." accent="We’re here to talk." lead="Professional driver, valet and security personnel. One team to discuss your requirements." />
+<Layout title="Contact Us About Driver & Security Services" breadcrumbs={crumbs} description={`Contact JSS Elite Group India for driver, chauffeur, valet and security service enquiries. Call or WhatsApp ${business.phoneDisplay}. Serving Delhi NCR & Other Locations.`}>
+  <PageHero crumbs={crumbs} eyebrow="Let’s start a conversation" title="Tell us what you need." accent="We’re here to talk." lead="Professional driver, valet and security personnel. One team to discuss your requirements." />
   <section class="section" id="enquiry"><div class="wrap contact-grid">
     <div data-reveal>
       <span class="eyebrow">Your direct contact</span>

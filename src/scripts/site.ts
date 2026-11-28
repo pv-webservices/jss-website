@@ -1,3 +1,5 @@
+import './enquiry';
+
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
 if (!motion.matches && 'IntersectionObserver' in window) {
@@ -32,44 +34,23 @@ menu?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu))
 const megaToggle = document.querySelector<HTMLButtonElement>('.mega-toggle');
 const mega = document.querySelector<HTMLElement>('#services-mega');
 const setMega = (open: boolean) => { if (!mega) return; mega.hidden = !open; megaToggle?.setAttribute('aria-expanded', String(open)); };
-megaToggle?.addEventListener('click', () => setMega(Boolean(mega?.hidden)));
+megaToggle?.addEventListener('click', event => {
+  const open = Boolean(mega?.hidden);
+  setMega(open);
+  if (open && event.detail === 0) mega?.querySelector('a')?.focus();
+});
 document.addEventListener('click', event => {
   if (!mega || mega.hidden || !(event.target instanceof Node)) return;
   if (!mega.contains(event.target) && !megaToggle?.contains(event.target)) setMega(false);
 });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && mega && !mega.hidden) { setMega(false); megaToggle?.focus(); } });
 mega?.addEventListener('focusout', event => { if (event.relatedTarget instanceof Node && !mega.contains(event.relatedTarget) && event.relatedTarget !== megaToggle) setMega(false); });
-window.addEventListener('resize', () => { if (window.innerWidth <= 1040) setMega(false); }, { passive: true });
-const form = document.querySelector<HTMLFormElement>('[data-enquiry-form]');
-if (form) {
-  const submit = form.querySelector<HTMLButtonElement>('.form-submit')!;
-  submit.disabled = false;
-  const fullName = form.elements.namedItem('name') as HTMLInputElement;
-  const locationField = form.elements.namedItem('location') as HTMLInputElement;
-  const phone = form.elements.namedItem('phone') as HTMLInputElement;
-  const feedback = form.querySelector<HTMLElement>('.form-feedback')!;
-  const draftActions = form.querySelector<HTMLElement>('.draft-actions')!;
-  const draftLink = form.querySelector<HTMLAnchorElement>('.draft-link')!;
-  const select = form.elements.namedItem('service') as HTMLSelectElement;
-  const queryService = new URLSearchParams(location.search).get('service');
-  if (queryService && Array.from(select.options).some(option => option.value === queryService)) select.value = queryService;
-  const resetDraft = () => { draftActions.hidden = true; draftLink.href = 'https://wa.me/919711161009'; feedback.textContent = ''; phone.setCustomValidity(''); fullName.setCustomValidity(''); locationField.setCustomValidity(''); };
-  form.addEventListener('input', resetDraft); form.addEventListener('change', resetDraft);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    phone.setCustomValidity('');
-    fullName.setCustomValidity(fullName.value.trim().length < 2 ? 'Please enter your name.' : '');
-    locationField.setCustomValidity(!locationField.value.trim() ? 'Please enter your service location.' : '');
-    const digits = phone.value.replace(/\D/g, '');
-    const local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
-    if (!/^[+\d\s().-]+$/.test(phone.value) || !/^[6-9]\d{9}$/.test(local)) { phone.setCustomValidity('Enter a valid 10-digit Indian mobile number, optionally with +91.'); phone.reportValidity(); return; }
-    if (!form.reportValidity()) return;
-    const values = new FormData(form);
-    if (String(values.get('website') || '').trim()) { feedback.textContent = 'We couldn’t prepare this enquiry. Please contact us by phone.'; return; }
-    const text = `Hello JSS Elite Group India, I would like to discuss a service requirement.\n\nName: ${String(values.get('name')).trim()}\nMobile: +91${local}\nService: ${values.get('service')}\nLocation: ${String(values.get('location')).trim()}\n${values.get('message') ? `Details: ${String(values.get('message')).trim()}\n` : ''}\nPlease contact me to discuss availability and arrangements.`;
-    draftLink.href = `https://wa.me/919711161009?text=${encodeURIComponent(text)}`;
-    draftActions.hidden = false;
-    feedback.textContent = 'Your enquiry is prepared. It has not been sent yet.';
-    draftLink.focus();
-  });
-}
+const mobileNav = window.matchMedia('(max-width: 1140px)');
+mobileNav.addEventListener('change', event => {
+  if (event.matches) setMega(false);
+  else if (menu?.open) closeMenu();
+});
+window.addEventListener('pageshow', () => {
+  if (menu?.open) closeMenu();
+  setMega(false);
+});
