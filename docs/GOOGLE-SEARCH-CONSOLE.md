@@ -6,11 +6,13 @@
 | Hosting | Vercel, deployed from GitHub `pv-webservices/jss-website` |
 | Authoritative DNS | Hostinger (`aurora.dns-parking.com`, `nebula.dns-parking.com`) |
 | Sitemap | `https://jsseliteservices.com/sitemap.xml` (single sitemap; the project does not generate `sitemap-index.xml`) |
-| Indexable pages | 17 |
-| WhatsApp | `https://wa.me/919911156199` |
-| Click-to-call | `tel:+919711161009` (client-confirmed) |
+| Indexable pages | 18 |
+| WhatsApp | `https://wa.me/919711161009` |
+| Email enquiry | `curl.exe -s -X POST https://jsseliteservices.com/api/enquiry` returns **403** (no browser origin), which proves the function is deployed. Then send one real test enquiry from the Contact page with **Send by email** and confirm it arrives in `info@jsseliteservices.com`. |
+| Click-to-call | `tel:+919911156199` (client-confirmed) |
+| Email | `info@jsseliteservices.com` (receives form enquiries) and `jssdriversindia@gmail.com` |
 
-The website has no email contact, so Search Console needs no email-related setup.
+The enquiry form sends by WhatsApp or by email (through `/api/enquiry`). Search Console needs no email-related setup.
 
 ## 1. Pre-launch checklist on the live domain
 
@@ -34,11 +36,11 @@ curl.exe -sI https://jsseliteservices.com/sitemap.xml
 | Trailing slash | `/about-us` returns 308 to `/about-us/` |
 | 404 | `/missing-page-check/` returns **HTTP 404** with the branded page, `noindex, follow` and no canonical tag |
 | robots.txt | 200, `Allow: /`, `Sitemap: https://jsseliteservices.com/sitemap.xml`. Nothing blocks CSS, JS or icons. |
-| Sitemap | 200, `application/xml`, exactly 17 `<loc>` URLs |
+| Sitemap | 200, `application/xml`, exactly 18 `<loc>` URLs |
 | Pages | Each URL below returns 200 with `index, follow, max-image-preview:large` and a self-referencing canonical |
 | Favicons | `/favicon.ico`, `/favicon.svg`, `/favicon-48x48.png`, `/favicon-96x96.png`, `/favicon-192x192.png`, `/favicon-512x512.png`, `/apple-touch-icon.png` and `/site.webmanifest` all return 200 |
-| WhatsApp | On desktop and on a phone, the header, footer, floating button and a service page open a chat with **+91 99111 56199** and the expected prefilled text. Do not press Send unless that test has been approved separately. |
-| Click-to-call | Phone buttons use `tel:+919711161009` and open the dialler on a phone. Do not place the call unless it has been approved. |
+| WhatsApp | On desktop and on a phone, the header, footer, floating button and a service page open a chat with **+91 97111 61009** and the expected prefilled text. Do not press Send unless that test has been approved separately. |
+| Click-to-call | Phone buttons use `tel:+919911156199` and open the dialler on a phone. Do not place the call unless it has been approved. |
 
 You can check the structured data with the [Schema.org validator](https://validator.schema.org/) and Google’s [Rich Results Test](https://search.google.com/test/rich-results). Valid markup does not guarantee a search enhancement.
 
@@ -66,7 +68,7 @@ A Domain property covers `http`, `https`, `www` and the apex together.
 4. **Pending** often means Google has not processed the sitemap yet. Give it a few days.
 5. If **Couldn’t fetch** persists for more than a day or two, investigate rather than assuming it is harmless. Check that `curl.exe -sI` on the sitemap returns 200 with `application/xml`, that it needs no login, that Vercel Deployment Protection is off for Production, that no firewall rule or Attack Challenge Mode blocks Googlebot, and that `robots.txt` lists the same URL. Use **URL Inspection → Test live URL** on the sitemap URL, fix the cause, then resubmit. [Sitemaps report help](https://support.google.com/webmasters/answer/7451001)
 
-## 4. Indexable URLs (17)
+## 4. Indexable URLs (18)
 
 | Group | Page | URL |
 | --- | --- | --- |
@@ -79,6 +81,7 @@ A Domain property covers `http`, `https`, `www` and the apex together.
 | Driver services | Hourly Driver | `https://jsseliteservices.com/hourly-driver/` |
 | Driver services | Outstation Driver | `https://jsseliteservices.com/outstation-driver/` |
 | Driver services | Corporate & Personal Drivers | `https://jsseliteservices.com/corporate-personal-drivers/` |
+| Driver services | Women Driver | `https://jsseliteservices.com/women-driver/` |
 | Hospitality | Valet Parking | `https://jsseliteservices.com/valet-parking/` |
 | Security | PSO Services | `https://jsseliteservices.com/pso-security-services/` |
 | Security | Bouncer & Event Security | `https://jsseliteservices.com/bouncer-event-security/` |
@@ -96,7 +99,7 @@ Use **URL Inspection** → paste the URL → **Request indexing**. Google limits
 
 - **Day 1 (5):** Home, Our Services, Driver Services, PSO Services, Contact Us
 - **Day 2 (6):** Chauffeur Services, Valet Parking, Bouncer & Event Security, Security Services, Events, About Us
-- **Day 3 (4):** Monthly Driver, Hourly Driver, Outstation Driver, Corporate & Personal Drivers
+- **Day 3 (5):** Women Driver, Monthly Driver, Hourly Driver, Outstation Driver, Corporate & Personal Drivers
 - **No manual request needed:** Privacy Information and Terms & Conditions. The sitemap covers them.
 
 Requesting indexing asks Google to crawl. It does not guarantee indexing or ranking.
@@ -119,7 +122,7 @@ Requesting indexing asks Google to crawl. It does not guarantee indexing or rank
 | 1 | Verify the property, submit the sitemap, request indexing for the Day 1–3 batches. Inspect the homepage live URL and confirm Google’s chosen canonical is `https://jsseliteservices.com/`. |
 | 2 | **Indexing → Pages**: look for “Crawled – currently not indexed”, “Duplicate, Google chose different canonical”, 404s or redirect errors, and fix anything unexpected. **Enhancements**: the site has Breadcrumb structured data, so check the Breadcrumbs report if it appears. It has no FAQ or Article markup. |
 | 3 | Run [PageSpeed Insights](https://pagespeed.web.dev/) on the home page and one service page (mobile). Check **Experience → Core Web Vitals** once field data exists. Low-traffic sites may show “not enough data” for weeks. If the business has a verified Google Business Profile, set its website to `https://jsseliteservices.com/` and its phone/WhatsApp to the confirmed numbers. Then add the profile URL as `PUBLIC_GOOGLE_BUSINESS_URL` in Vercel so it appears in the footer and in `sameAs`. |
-| 4 | Compare indexed pages with the 17 above. In [Bing Webmaster Tools](https://www.bing.com/webmasters), choose **Import from Google Search Console** (or verify with a DNS TXT/CNAME at Hostinger), then submit the same sitemap. |
+| 4 | Compare indexed pages with the 18 above. In [Bing Webmaster Tools](https://www.bing.com/webmasters), choose **Import from Google Search Console** (or verify with a DNS TXT/CNAME at Hostinger), then submit the same sitemap. |
 
 ## 7. Favicon in Google results
 

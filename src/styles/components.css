@@ -87,7 +87,14 @@
 .enquiry-form [hidden] { display: none; }
 .form-privacy { font-size: .78rem; color: var(--muted); margin: 18px 0; }
 .form-privacy a { color: var(--emerald-700); text-decoration: underline; text-underline-offset: 3px; }
-.form-submit { width: 100%; }
+.form-submit { width: 100%; justify-content: center; }
+.form-submit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .form-submit-row { grid-template-columns: 1fr; } }
+.form-submit[aria-busy="true"] { opacity: .7; cursor: progress; }
+.form-feedback.is-success { color: var(--emerald-700); font-weight: 700; }
+.form-feedback.is-error { color: #a4282b; font-weight: 600; }
+/* Spam trap: off-screen, never filled by people. */
+.form-hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .form-consent { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: start; margin: 18px 0; font-size: .82rem; color: var(--ink, inherit); }
 .form-consent input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--emerald-700); }
 .form-consent a { color: var(--emerald-700); text-decoration: underline; text-underline-offset: 3px; }

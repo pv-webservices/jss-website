@@ -102,5 +102,18 @@
     "alt": "Chauffeur holding the rear door as a business executive steps out of a black sedan at an office tower",
     "model": "gpt-image-2.5-sunburst",
     "quality": "high"
+  },
+  "women-driver": {
+    "src": "illustrations/women-driver",
+    "widths": [
+      480,
+      960,
+      1536
+    ],
+    "width": 1536,
+    "height": 1024,
+    "alt": "Professional woman driver in a dark blazer seated at the wheel of a car, smiling towards the rear passenger seat",
+    "model": "gpt-image-2.5-flare",
+    "quality": "high"
   }
 }

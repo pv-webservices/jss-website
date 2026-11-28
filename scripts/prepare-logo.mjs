@@ -1,22 +1,25 @@
-// Builds a header-friendly logo from the untouched original:
-// crops the artwork and paints out the decorative corner wedges so it sits on the ivory header.
+// Builds the website logos from the untouched original:
+// crops the artwork and removes its ivory backdrop (see images/logo-cutout.mjs) so the header and
+// footer logos are transparent. The social image and favicons keep a solid background.
 import sharp from 'sharp';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { cutoutLogo } from './images/logo-cutout.mjs';
 
 const SOURCE = 'source-files/brand/jss-elite-group-logo-original.jpg';
 const BRAND = 'public/assets/brand';
 const BG = '#f7f0e6';
 const crop = { left: 70, top: 62, width: 1470, height: 660 };
+// Areas in crop coordinates whose enclosed light pockets must stay opaque: the car body and the chauffeur's shirt.
+const KEEP = [{ x0: 930, x1: 1445, y0: 270, y1: 480 }, { x0: 990, x1: 1290, y0: 40, y1: 340 }];
+// Decorative corner wedges of the original artwork that fall inside the crop.
+const WEDGES = [[0, 0, 170, 0, 0, 120], [crop.width, crop.height, crop.width - 150, crop.height, crop.width, crop.height - 120]];
 
-const cornerMask = Buffer.from(`<svg width="${crop.width}" height="${crop.height}" xmlns="http://www.w3.org/2000/svg">
-  <polygon points="0,0 170,0 0,120" fill="${BG}"/>
-  <polygon points="${crop.width},${crop.height} ${crop.width - 150},${crop.height} ${crop.width},${crop.height - 120}" fill="${BG}"/>
-</svg>`);
-
-const cleaned = await sharp(SOURCE).extract(crop).composite([{ input: cornerMask }]).toBuffer();
+const transparent = await cutoutLogo(SOURCE, crop, KEEP, WEDGES);
+const { width: logoWidth, height: logoHeight } = await sharp(transparent).metadata();
 await mkdir(BRAND, { recursive: true });
-await sharp(cleaned).resize({ width: 400 }).webp({ quality: 82 }).toFile(`${BRAND}/jss-elite-group-logo-400.webp`);
-await sharp(cleaned).resize({ width: 1040 }).webp({ quality: 80 }).toFile(`${BRAND}/jss-elite-group-logo-1040.webp`);
+await sharp(transparent).resize({ width: 400 }).webp({ quality: 76, alphaQuality: 70, effort: 6 }).toFile(`${BRAND}/jss-elite-group-logo-400.webp`);
+await sharp(transparent).resize({ width: 1040 }).webp({ quality: 76, alphaQuality: 70, effort: 6 }).toFile(`${BRAND}/jss-elite-group-logo-1040.webp`);
+console.log(`Transparent logo ${logoWidth}×${logoHeight} (use this ratio for <img> width/height).`);
 await sharp(SOURCE).resize({ width: 600 }).webp({ quality: 90 }).toFile(`${BRAND}/jss-elite-group-logo.webp`);
 await sharp(SOURCE).resize(1200, 630, { fit: 'contain', background: BG }).jpeg({ quality: 88 }).toFile(`${BRAND}/jss-elite-group-social.jpg`);
 

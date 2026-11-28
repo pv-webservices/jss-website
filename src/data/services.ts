@@ -106,6 +106,16 @@ export const services: Service[] = [
     brief: ['Corporate or personal requirement', 'Reporting location and schedule', 'Vehicle and intended duties', 'Duration and frequency of service'],
     faqs: [{ q: 'Can a company enquire about multiple drivers?', a: 'Share the number of drivers, locations, schedules and intended duties. Our team will discuss availability and service terms directly.' }, { q: 'Can I request a driver for family requirements?', a: 'Yes. Share your vehicle, usual journeys and schedule to discuss a personal or recurring driver arrangement.' }], theme: 'corporate',
   },
+  {
+    slug: 'women-driver', title: 'Women Driver Services', short: 'Women Driver', group: 'driver', icon: 'woman', image: 'women-driver', alt: 'Woman driver in a navy blazer at the wheel of a car, smiling towards the rear passenger seat', position: '62% 40%',
+    description: 'Women driver enquiries for families, women travellers and corporate needs.',
+    heading: 'A woman at the wheel.', accent: 'Comfort for every journey.',
+    intro: 'Women driver enquiries for personal, family and corporate travel across Delhi NCR.',
+    detail: 'Some journeys are more comfortable with a woman driver. Whether it is for school runs, family errands, a woman travelling alone or an organisation’s staff travel, share your vehicle, schedule and route with JSS Elite Group India. Our team will discuss women driver availability and the arrangement that suits your requirement.',
+    uses: [{ title: 'Women travellers', text: 'Driver enquiries for women who prefer a woman driver for daily or occasional travel.' }, { title: 'Families & children', text: 'Women driver requirements for school runs, family errands and household schedules.' }, { title: 'Corporate requirements', text: 'Discuss women driver personnel for staff travel and organisation schedules.' }],
+    brief: ['Your vehicle and transmission type', 'Pickup location and usual journeys', 'Schedule: hourly, daily or monthly', 'Any specific requirements for the driver'],
+    faqs: [{ q: 'Can I request a woman driver specifically?', a: 'Yes. Mention that you need a woman driver when you contact us, along with your location and schedule. Our team will confirm availability directly.' }, { q: 'Is a women driver available for monthly or hourly needs?', a: 'Share whether your requirement is hourly, daily, monthly or for a specific trip. Availability and terms are discussed with our team before confirming.' }], theme: 'driver',
+  },
 ];
 export const featuredServices = [services[0], services[1], services[2], services[3], services[4], services[5]];
 export const servicePath = (service: Service) => `/${service.slug}/`;

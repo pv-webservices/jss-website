@@ -3,10 +3,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const base = process.env.QA_URL || 'http://127.0.0.1:4322';
-const WHATSAPP = '919911156199';
-const CALL = '919711161009';
+const WHATSAPP = '919711161009';
+const CALL = '919911156199';
 const stage1 = process.argv.includes('--stage1');
-const routes = ['/', '/about-us/', '/our-services/', '/events/', '/driver-services/', '/chauffeur-services/', '/valet-parking/', '/pso-security-services/', '/bouncer-event-security/', '/security-services/', '/monthly-driver/', '/outstation-driver/', '/hourly-driver/', '/corporate-personal-drivers/', '/contact-us/', '/privacy-policy/', '/terms-and-conditions/', '/404.html'];
+const routes = ['/', '/about-us/', '/our-services/', '/events/', '/driver-services/', '/chauffeur-services/', '/valet-parking/', '/pso-security-services/', '/bouncer-event-security/', '/security-services/', '/monthly-driver/', '/outstation-driver/', '/hourly-driver/', '/corporate-personal-drivers/', '/women-driver/', '/contact-us/', '/privacy-policy/', '/terms-and-conditions/', '/404.html'];
 const widths = stage1 ? [1440, 375, 320] : [1440, 1024, 768, 375, 320];
 await mkdir('output/playwright', { recursive: true });
 const report = { matrices: [], http: [], accessibility: [], interactions: [], reducedMotion: [], noJavaScript: [], crossBrowser: [], errors: [], screenshotPaths: [] };
@@ -21,8 +21,10 @@ const page = await context.newPage();
 page.setDefaultTimeout(15000);
 let current = '';
 page.on('pageerror', error => report.errors.push(`${current}: ${error.message}`));
-page.on('console', message => { if (message.type() === 'error') report.errors.push(`${current}: console: ${message.text()}`); });
-page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/404.html')) report.errors.push(`${current}: HTTP ${response.status()} ${response.url()}`); });
+// The email test deliberately mocks one 503 from /api/enquiry; that expected failure is not a site error.
+const expectedFailure = text => current === 'email enquiry' && (text.includes('/api/enquiry') || text.includes('503'));
+page.on('console', message => { if (message.type() === 'error' && !expectedFailure(message.text())) report.errors.push(`${current}: console: ${message.text()}`); });
+page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/404.html') && !expectedFailure(response.url())) report.errors.push(`${current}: HTTP ${response.status()} ${response.url()}`); });
 async function revealAll(target) {
   await target.evaluate(async () => {
     const waitForImage = image => Promise.race([
@@ -162,7 +164,7 @@ await name.fill('QA Synthetic & Co');
 await phone.fill('123');
 await select.selectOption('Monthly Driver');
 await location.fill('Delhi NCR');
-await page.getByLabel(/I understand these details/).check();
+await page.getByLabel(/I agree that JSS Elite Group India/).check();
 await submit.click();
 record('Invalid phone is announced and valid entries are preserved', await phone.getAttribute('aria-invalid') === 'true'
   && await page.locator('#phone-error').isVisible() && await phone.evaluate(el => document.activeElement === el)
@@ -174,9 +176,9 @@ await name.fill('QA Synthetic & Co');
 await phone.fill('+91 90000 00000');
 await location.fill('Delhi NCR');
 await message.fill('Availability for 2 people? 50% + café 🚗 <b>&</b>');
-await page.getByLabel(/I understand these details/).check();
+await page.getByLabel(/I agree that JSS Elite Group India/).check();
 await page.locator('[data-enquiry-form]').evaluate(form => {
-  const button = form.querySelector('.form-submit');
+  const button = form.querySelector('.form-submit[data-channel="whatsapp"]');
   form.addEventListener('submit', () => {
     queueMicrotask(() => { if (button instanceof HTMLButtonElement) button.click(); });
   }, { once: true });
@@ -228,6 +230,41 @@ record('Direct WhatsApp and phone fallback remain usable', await page.getByRole(
   && await page.locator(`.form-fallback a[href="tel:+${CALL}"]`).count() === 1);
 await context.setOffline(false);
 
+// Email path: /api/enquiry is mocked, so no email is ever sent from QA.
+current = 'email enquiry';
+const emailRequests = [];
+let emailReply = { status: 200, body: { ok: true } };
+await page.route('**/api/enquiry', async route => {
+  emailRequests.push({ body: route.request().postDataJSON(), headers: route.request().headers() });
+  await route.fulfill({ status: emailReply.status, contentType: 'application/json', body: JSON.stringify(emailReply.body) });
+});
+const emailButton = page.getByRole('button', { name: 'Send by email' });
+await page.goto(base + '/women-driver/', { waitUntil: 'networkidle' });
+record('Women Driver page preselects its service', await select.inputValue() === 'Women Driver Services');
+await page.waitForTimeout(2600);
+await name.fill('QA Email Visitor');
+await phone.fill('98100 12345');
+await location.fill('Noida');
+await message.fill('Weekday school runs');
+await page.getByLabel(/I agree that JSS Elite Group India/).check();
+emailReply = { status: 503, body: { ok: false, error: 'Email enquiries are not available right now. Please use WhatsApp or call our team.' } };
+await emailButton.click();
+await page.waitForFunction(() => document.querySelector('.form-feedback')?.classList.contains('is-error'));
+record('Email failure explains the problem and keeps the details', (await feedback.textContent()).includes('not available right now')
+  && await name.inputValue() === 'QA Email Visitor' && await emailButton.isEnabled());
+emailReply = { status: 200, body: { ok: true } };
+await emailButton.click();
+await page.waitForFunction(() => document.querySelector('.form-feedback')?.classList.contains('is-success'));
+const sentBody = emailRequests.at(-1)?.body ?? {};
+record('Email path posts the cleaned enquiry as JSON with consent, honeypot and timing fields', emailRequests.length === 2
+  && emailRequests.at(-1).headers['content-type'] === 'application/json'
+  && sentBody.name === 'QA Email Visitor' && sentBody.service === 'Women Driver Services' && sentBody.location === 'Noida'
+  && sentBody.consent === true && sentBody.website === '' && typeof sentBody.startedAt === 'number'
+  && sentBody.sourcePage === base + '/women-driver/');
+record('Email success confirms with the callback number and clears the form', (await feedback.textContent()).includes('+919810012345')
+  && await name.inputValue() === '' && !(await page.getByLabel(/I agree that JSS Elite Group India/).isChecked()) && handoffs.length === 1);
+await page.unroute('**/api/enquiry');
+
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(base + '/events/?service=Monthly%20Driver', { waitUntil: 'networkidle' });
 const eventChat = new URL(await page.locator('.mobile-contact-bar a[href*="wa.me"]').getAttribute('href'));
@@ -238,7 +275,7 @@ record('Mobile Events CTAs use the page’s own context', await select.inputValu
 await name.fill('QA Mobile Visitor');
 await phone.fill('90000 00000');
 await location.fill('New Delhi');
-await page.getByLabel(/I understand these details/).check();
+await page.getByLabel(/I agree that JSS Elite Group India/).check();
 const [mobilePopup] = await Promise.all([page.waitForEvent('popup'), submit.click()]);
 await mobilePopup.waitForLoadState();
 record('Mobile-width Events form hands off Event Staffing with the correct source', handoffs.length === 2
@@ -268,6 +305,17 @@ for (const [path, type] of [
   report.http.push({ path, status: response.status(), contentType, pass: response.status() === 200 && type.test(contentType ?? '') });
 }
 
+// Hero slideshow advances on its own and keeps going while hovered.
+current = 'hero slider';
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.goto(base + '/', { waitUntil: 'networkidle' });
+const activeSlide = () => page.locator('[data-hero-slide]').evaluateAll(slides => slides.findIndex(slide => slide.classList.contains('is-active')));
+const firstSlide = await activeSlide();
+await page.locator('.hero-media').hover({ force: true });
+await page.waitForTimeout(5600);
+const secondSlide = await activeSlide();
+record('Hero slideshow has six slides and advances while hovered', await page.locator('[data-hero-slide]').count() === 6 && firstSlide === 0 && secondSlide === 1);
+
 await context.close();
 const reduced = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
 const reducedPage = await reduced.newPage();
@@ -278,8 +326,8 @@ await reduced.close();
 const nojs = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
 const nojsPage = await nojs.newPage();
 await nojsPage.goto(base, { waitUntil: 'networkidle' });
-report.noJavaScript.push({ name: 'Core content and telephone links exist without JavaScript', pass: await nojsPage.locator('h1').count() === 1 && await nojsPage.locator('.bento .tile:not(.tile-cta)').count() === 10 && await nojsPage.locator(`a[href="tel:+${CALL}"]`).count() > 0 });
-report.noJavaScript.push({ name: 'Native fallback navigation works and form cannot submit accidentally', pass: await nojsPage.locator('.nojs-menu').count() === 1 && await nojsPage.locator('.form-submit').isDisabled() });
+report.noJavaScript.push({ name: 'Core content and telephone links exist without JavaScript', pass: await nojsPage.locator('h1').count() === 1 && await nojsPage.locator('.bento .tile:not(.tile-cta)').count() === 11 && await nojsPage.locator(`a[href="tel:+${CALL}"]`).count() > 0 });
+report.noJavaScript.push({ name: 'Native fallback navigation works and form cannot submit accidentally', pass: await nojsPage.locator('.nojs-menu').count() === 1 && await nojsPage.locator('.form-submit').evaluateAll(buttons => buttons.length === 2 && buttons.every(button => button.disabled)) });
 await nojsPage.goto(base + '/contact-us/', { waitUntil: 'networkidle' });
 await nojsPage.getByLabel('Full name').fill('QA No JavaScript');
 await nojsPage.keyboard.press('Enter');

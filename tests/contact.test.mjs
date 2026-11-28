@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WHATSAPP_NUMBER, CALL_NUMBER, displayNumber, whatsappUrl, serviceMessage, DEFAULT_MESSAGE, normalisePhone, enquiryText,
+  WHATSAPP_NUMBER, CALL_NUMBER, EMAIL, INFO_EMAIL, displayNumber, whatsappUrl, serviceMessage, DEFAULT_MESSAGE, normalisePhone, enquiryText,
 } from '../src/data/contact.ts';
 
 test('WhatsApp number is the client-confirmed number in international digits only', () => {
-  assert.equal(WHATSAPP_NUMBER, '919911156199');
+  assert.equal(WHATSAPP_NUMBER, '919711161009');
+  assert.equal(CALL_NUMBER, '919911156199');
+  assert.equal(EMAIL, 'jssdriversindia@gmail.com');
+  assert.equal(INFO_EMAIL, 'info@jsseliteservices.com');
   assert.match(WHATSAPP_NUMBER, /^[1-9]\d{9,14}$/);
   assert.match(CALL_NUMBER, /^[1-9]\d{9,14}$/);
 });
@@ -16,7 +19,7 @@ test('displayNumber formats Indian numbers for reading', () => {
 
 test('whatsappUrl builds a wa.me link with an encoded message', () => {
   const url = new URL(whatsappUrl('Hello & welcome? 50% café 🚗\nLine 2'));
-  assert.equal(url.origin + url.pathname, 'https://wa.me/919911156199');
+  assert.equal(url.origin + url.pathname, 'https://wa.me/919711161009');
   assert.equal(url.searchParams.get('text'), 'Hello & welcome? 50% café 🚗\nLine 2');
   assert.ok(!url.href.includes('+91'), 'no plus sign in the number');
 });

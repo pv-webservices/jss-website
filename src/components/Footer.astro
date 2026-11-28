@@ -18,7 +18,7 @@ const enquiry = path === '/contact-us/' ? '#enquiry' : ['/', '/about-us/', '/our
     </div>
     <div class="footer-grid">
       <div class="footer-brand">
-        <a href="/" class="footer-logo" aria-label="JSS Elite Group India home"><img src="/assets/brand/jss-elite-group-logo-400.webp" srcset="/assets/brand/jss-elite-group-logo-400.webp 400w, /assets/brand/jss-elite-group-logo-1040.webp 1040w" sizes="200px" alt="JSS Elite Group India" width="520" height="233" loading="lazy" /></a>
+        <a href="/" class="footer-logo" aria-label="JSS Elite Group India home"><img src="/assets/brand/jss-elite-group-logo-400.webp" srcset="/assets/brand/jss-elite-group-logo-400.webp 400w, /assets/brand/jss-elite-group-logo-1040.webp 1040w" sizes="200px" alt="JSS Elite Group India" width="520" height="229" loading="lazy" /></a>
         <strong>{business.name}</strong>
         <p>Professional driver, chauffeur, valet and security personnel for personal, corporate and event requirements.</p>
       </div>
@@ -29,6 +29,8 @@ const enquiry = path === '/contact-us/' ? '#enquiry' : ['/', '/about-us/', '/our
       <div class="footer-contact"><h3>Contact details</h3>
         <a href={business.phoneLink}><Icon name="phone" size={16} />{business.phoneDisplay}</a>
         <a href={chat} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={16} />WhatsApp {business.whatsappDisplay}</a>
+        <a href={business.infoEmailLink}><Icon name="mail" size={16} />{business.infoEmail}</a>
+        <a href={business.emailLink}><Icon name="mail" size={16} />{business.email}</a>
         <span><Icon name="pin" size={16} />{business.area}</span>
         {socialLinks.length > 0 && <div class="social-links">{socialLinks.map(s => <a href={s.url} aria-label={s.name} target="_blank" rel="noopener noreferrer"><Icon name={s.icon} size={18} /></a>)}</div>}
       </div>

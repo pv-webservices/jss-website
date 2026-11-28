@@ -9,6 +9,8 @@ const crumbs = [{ title: 'Contact Us' }];
 const methods = [
   { href: business.phoneLink, icon: 'phone', label: 'Call our team', value: business.phoneDisplay },
   { href: whatsapp(), icon: 'whatsapp', label: 'WhatsApp', value: business.whatsappDisplay, external: true },
+  { href: business.infoEmailLink, icon: 'mail', label: 'Email', value: business.infoEmail },
+  { href: business.emailLink, icon: 'mail', label: 'Email (Gmail)', value: business.email },
 ];
 ---
 <Layout title="Contact Us for Driver & Security Services" breadcrumbs={crumbs} description={`Contact JSS Elite Group India about driver, chauffeur, valet and security services. Call ${business.phoneDisplay} or WhatsApp ${business.whatsappDisplay}.`}>

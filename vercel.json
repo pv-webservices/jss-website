@@ -12,7 +12,7 @@
     },
     { "source": "/index.html", "destination": "/", "permanent": true },
     {
-      "source": "/:page(about-us|contact-us|events|our-services|privacy-policy|terms-and-conditions|driver-services|chauffeur-services|valet-parking|pso-security-services|bouncer-event-security|security-services|monthly-driver|outstation-driver|hourly-driver|corporate-personal-drivers){/index.html}?",
+      "source": "/:page(about-us|contact-us|events|our-services|privacy-policy|terms-and-conditions|driver-services|chauffeur-services|valet-parking|pso-security-services|bouncer-event-security|security-services|monthly-driver|outstation-driver|hourly-driver|corporate-personal-drivers|women-driver){/index.html}?",
       "destination": "/:page/",
       "permanent": true
     }

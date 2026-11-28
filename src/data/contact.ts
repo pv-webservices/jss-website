@@ -1,10 +1,16 @@
-// Contact configuration and pure helpers for WhatsApp and click-to-call links.
-// Kept free of imports and import.meta so `npm test` can load it directly in Node.
+// Contact configuration and pure helpers for WhatsApp, click-to-call and email links.
+// Only imports the dependency-free enquiry-core.mjs, so `npm test` can load it directly in Node.
+export { normalisePhone, enquiryText } from './enquiry-core.mjs';
+export type { EnquiryFields } from './enquiry-core.mjs';
 
-/** Client-confirmed WhatsApp number (international digits only, no plus sign). */
-export const WHATSAPP_NUMBER = '919911156199';
-/** Client-confirmed click-to-call number (Nov 2026); intentionally differs from WhatsApp. */
-export const CALL_NUMBER = '919711161009';
+/** Client-confirmed WhatsApp number (international digits only, no plus sign). Every wa.me link uses it. */
+export const WHATSAPP_NUMBER = '919711161009';
+/** Client-confirmed click-to-call number; intentionally differs from WhatsApp. Every tel: link uses it. */
+export const CALL_NUMBER = '919911156199';
+/** Business Gmail address, shown as contact information. */
+export const EMAIL = 'jssdriversindia@gmail.com';
+/** Business mailbox (Zoho). Shown as contact information and receives emailed form enquiries. */
+export const INFO_EMAIL = 'info@jsseliteservices.com';
 
 const BUSINESS_NUMBER = /^[1-9]\d{9,14}$/;
 for (const number of [WHATSAPP_NUMBER, CALL_NUMBER]) {
@@ -32,39 +38,4 @@ export function serviceMessage(service?: string) {
   return service
     ? `Hello JSS Elite Group India, I would like to enquire about ${service}. Please share more information.`
     : DEFAULT_MESSAGE;
-}
-
-/**
- * Normalises a visitor phone number to +<digits>. Accepts a 10-digit Indian mobile,
- * or 10–15 digits with a country code. Returns '' when invalid.
- */
-export function normalisePhone(raw: string) {
-  const value = raw.trim();
-  if (!/^\+?[\d ().-]+$/.test(value)) return '';
-  const digits = value.replace(/\D/g, '');
-  if (!value.startsWith('+') && /^0?[6-9]\d{9}$/.test(digits)) return `+91${digits.slice(-10)}`;
-  if (/^91[6-9]\d{9}$/.test(digits)) return `+${digits}`;
-  if (value.startsWith('+') && !digits.startsWith('91') && /^[1-9]\d{9,14}$/.test(digits)) return `+${digits}`;
-  return '';
-}
-
-export interface EnquiryFields {
-  name: string;
-  phone: string;
-  service: string;
-  location: string;
-  message?: string;
-}
-
-export function enquiryText(fields: EnquiryFields, sourcePage: string) {
-  const details = fields.message?.trim();
-  return [
-    'Hello JSS Elite Group India, I would like to enquire about a service.',
-    `Name: ${fields.name.trim()}`,
-    `Phone: ${normalisePhone(fields.phone)}`,
-    `Service: ${fields.service}`,
-    `Location: ${fields.location.trim()}`,
-    ...(details ? [`Message: ${details}`] : []),
-    `Source page: ${sourcePage}`,
-  ].join('\n');
 }

@@ -9,6 +9,38 @@ if (!motion.matches && 'IntersectionObserver' in window) {
   reveals.forEach(el => { el.classList.add('reveal-pending'); observer.observe(el); });
   motion.addEventListener('change', () => { if (motion.matches) { reveals.forEach(el => el.classList.remove('reveal-pending')); observer.disconnect(); } });
 }
+// Hero slideshow: advances on a timer and deliberately does not pause on hover or touch.
+// It only waits while the tab is hidden, so a returning visitor does not see a burst of changes.
+const HERO_INTERVAL_MS = 5000;
+const HERO_WARM_DELAY_MS = 2500;
+const heroSlides = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-slide]'));
+const heroDots = Array.from(document.querySelectorAll<HTMLElement>('.hero-dots span'));
+if (heroSlides.length > 1) {
+  let current = 0;
+  let timer = 0;
+  // Later slides are lazy. Fetch only the next one, a few seconds before it fades in,
+  // so the slideshow never competes with the first image or the rest of the page for bandwidth.
+  const warm = (index: number) => {
+    const img = heroSlides[index % heroSlides.length].querySelector<HTMLImageElement>('img[data-src]');
+    if (!img) return;
+    img.srcset = img.dataset.srcset ?? '';
+    img.src = img.dataset.src ?? img.src;
+    img.removeAttribute('data-src');
+  };
+  const show = (next: number) => {
+    heroSlides[current].classList.remove('is-active');
+    heroDots[current]?.classList.remove('is-active');
+    current = next;
+    heroSlides[current].classList.add('is-active');
+    heroDots[current]?.classList.add('is-active');
+    warm(current + 1);
+  };
+  const start = () => { window.clearInterval(timer); timer = window.setInterval(() => show((current + 1) % heroSlides.length), HERO_INTERVAL_MS); };
+  const warmFirst = () => window.setTimeout(() => warm(1), HERO_WARM_DELAY_MS);
+  if (document.readyState === 'complete') warmFirst(); else window.addEventListener('load', warmFirst, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) window.clearInterval(timer); else start(); });
+  start();
+}
 const header = document.querySelector<HTMLElement>('.site-header');
 const progress = document.querySelector<HTMLElement>('.scroll-progress');
 const heroMedia = document.querySelector<HTMLElement>('.hero-media');

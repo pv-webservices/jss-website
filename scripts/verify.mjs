@@ -9,7 +9,10 @@ const CANONICAL_ORIGIN = 'https://jsseliteservices.com';
 const contact = await readFile('src/data/contact.ts', 'utf8');
 const WHATSAPP = contact.match(/WHATSAPP_NUMBER = '(\d+)'/)?.[1];
 const CALL = contact.match(/CALL_NUMBER = '(\d+)'/)?.[1];
-if (!WHATSAPP || !CALL) throw new Error('Contact numbers not found in src/data/contact.ts');
+const EMAIL = contact.match(/ EMAIL = '([^']+)'/)?.[1];
+const INFO_EMAIL = contact.match(/INFO_EMAIL = '([^']+)'/)?.[1];
+const ALLOWED_EMAILS = new Set([EMAIL, INFO_EMAIL]);
+if (!WHATSAPP || !CALL || !EMAIL || !INFO_EMAIL) throw new Error('Contact numbers or email not found in src/data/contact.ts');
 const configuredSite = env.SITE_URL?.trim() || CANONICAL_ORIGIN;
 const origin = configuredSite && env.PUBLIC_INDEXABLE !== 'false'
   && (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production') ? new URL(configuredSite).origin : '';
@@ -99,7 +102,10 @@ for (const [route, { html }] of pages) {
   verify(description && !descriptions.has(description), 'missing or duplicate description');
   verify(title && title.length <= 65, `title longer than 65 characters (${title?.length})`);
   verify(description && description.length >= 70 && description.length <= 170, `description outside 70–170 characters (${description?.length})`);
-  verify(!/mailto:|[\w.+-]+@[\w-]+\.(?:com|in|net|org|co)\b/i.test(html), 'email address or mailto link found');
+  const emails = new Set(Array.from(html.matchAll(/[\w.+-]+@[\w-]+\.(?:com|in|net|org|co)\b/gi), match => match[0].toLowerCase()));
+  const unexpected = [...emails].filter(address => !ALLOWED_EMAILS.has(address));
+  verify(unexpected.length === 0, `unexpected email address found: ${unexpected.join(', ')}`);
+  verify(Array.from(html.matchAll(/href="mailto:([^"?]*)/g)).every(match => ALLOWED_EMAILS.has(match[1])), 'mailto link to an unexpected address');
   titles.add(title);
   descriptions.add(description);
   const main = html.match(/<main[\s\S]*?<\/main>/)?.[0] || '';
@@ -134,7 +140,7 @@ for (const [route, { html }] of pages) {
         const website = graph.get('WebSite');
         const service = graph.get('Service');
         const crumbs = graph.get('BreadcrumbList')?.itemListElement;
-        verify(schema['@context'] === 'https://schema.org' && organization?.['@id'] === origin + '/#organization' && organization.telephone === '+' + CALL && !('email' in organization), 'invalid Organization data');
+        verify(schema['@context'] === 'https://schema.org' && organization?.['@id'] === origin + '/#organization' && organization.telephone === '+' + CALL && organization.email === INFO_EMAIL, 'invalid Organization data');
         verify(organization?.logo === origin + '/assets/brand/jss-elite-group-logo.webp' && organization.url === origin + '/', 'wrong Organization logo or URL');
         if (organization?.logo) localReference(route, organization.logo, 'asset');
         verify(website?.['@id'] === origin + '/#website' && website?.publisher?.['@id'] === organization?.['@id'], 'invalid WebSite data');
@@ -178,7 +184,8 @@ for (const [route, { html }] of pages) {
     counts.forms++;
     verify(Object.hasOwn(form, 'data-enquiry-form') && !form.action && !form.method, 'unexpected form submission endpoint');
   }
-  verify(!/formsubmit|emailjs|formspree|sendgrid|mailgun|nodemailer|web3forms|getform\.io|thank-you/i.test(html), 'email or external form integration detected');
+  verify(!/formsubmit|emailjs|formspree|sendgrid|mailgun|web3forms|getform\.io|thank-you/i.test(html), 'third-party form service detected (enquiries use the site’s own /api/enquiry)');
+  verify(!/SMTP_|smtp\.zoho|app-specific/i.test(html), 'mail server configuration leaked into the page');
 }
 
 for (const route of pages.keys()) {

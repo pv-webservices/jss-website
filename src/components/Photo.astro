@@ -2,16 +2,24 @@
 // Serves a real company photograph when one exists (public/assets/team/, see scripts/prepare-field-photos.mjs),
 // otherwise an AI-generated illustration (public/assets/illustrations/, see scripts/generate-images.mjs).
 // An unknown name fails the build, so pages never reference a missing file.
+// `deferred` (hero slideshow): the real address sits in data-src/data-srcset and a script swaps it in when needed.
+// Native lazy loading cannot help there, because stacked slides are all inside the viewport.
 import generated from '../data/generated-images.json';
 import field from '../data/field-photos.json';
 
 interface RegisteredImage { src: string; widths: number[]; width: number; height: number; }
-interface Props { name: string; alt: string; class?: string; hero?: boolean; position?: string; sizes?: string; }
+interface Props { name: string; alt: string; class?: string; hero?: boolean; deferred?: boolean; position?: string; sizes?: string; }
 
-const { name, alt, class: className = '', hero = false, position, sizes = '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 40vw' } = Astro.props;
+const PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const { name, alt, class: className = '', hero = false, deferred = false, position, sizes = '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 40vw' } = Astro.props;
 const image = (field as Record<string, RegisteredImage>)[name] ?? (generated as Record<string, RegisteredImage>)[name];
 if (!image) throw new Error(`<Photo name="${name}"> has no registered team photo or illustration.`);
 const base = `/assets/${image.src}`;
 const mid = image.widths[Math.min(1, image.widths.length - 1)];
+const src = `${base}-${mid}.webp`;
+const srcset = image.widths.map(w => `${base}-${w}.webp ${w}w`).join(', ');
+const style = position ? `object-position:${position}` : undefined;
 ---
-<img src={`${base}-${mid}.webp`} srcset={image.widths.map(w => `${base}-${w}.webp ${w}w`).join(', ')} sizes={sizes} width={image.width} height={image.height} alt={alt} class={className} style={position ? `object-position:${position}` : undefined} loading={hero ? 'eager' : 'lazy'} decoding={hero ? 'sync' : 'async'} fetchpriority={hero ? 'high' : 'auto'} />
+{deferred
+  ? <img src={PLACEHOLDER} data-src={src} data-srcset={srcset} sizes={sizes} width={image.width} height={image.height} alt={alt} class={className} style={style} decoding="async" />
+  : <img src={src} srcset={srcset} sizes={sizes} width={image.width} height={image.height} alt={alt} class={className} style={style} loading={hero ? 'eager' : 'lazy'} decoding={hero ? 'sync' : 'async'} fetchpriority={hero ? 'high' : 'auto'} />}

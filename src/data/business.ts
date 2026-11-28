@@ -1,4 +1,4 @@
-import { CALL_NUMBER, WHATSAPP_NUMBER, displayNumber, serviceMessage, whatsappUrl, DEFAULT_MESSAGE } from './contact';
+import { CALL_NUMBER, EMAIL, INFO_EMAIL, WHATSAPP_NUMBER, displayNumber, serviceMessage, whatsappUrl, DEFAULT_MESSAGE } from './contact';
 
 export const eventStaffing = 'Event Staffing';
 
@@ -11,6 +11,10 @@ export const business = {
   phoneLink: `tel:+${CALL_NUMBER}`,
   whatsappInternational: `+${WHATSAPP_NUMBER}`,
   whatsappDisplay: displayNumber(WHATSAPP_NUMBER),
+  email: EMAIL,
+  emailLink: `mailto:${EMAIL}`,
+  infoEmail: INFO_EMAIL,
+  infoEmailLink: `mailto:${INFO_EMAIL}`,
   area: 'Delhi NCR & Other Locations',
 };
 
@@ -22,9 +26,11 @@ export function enquiryMessage(service?: string) {
   return serviceMessage(service);
 }
 
+// Official profiles. A PUBLIC_* environment variable overrides the default; the Google profile is added only when set.
 export const socialLinks = [
-  { name: 'Instagram', url: import.meta.env.PUBLIC_INSTAGRAM_URL, icon: 'instagram' },
-  { name: 'Facebook', url: import.meta.env.PUBLIC_FACEBOOK_URL, icon: 'facebook' },
+  { name: 'Instagram', url: import.meta.env.PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/jss_elite_group_india/', icon: 'instagram' },
+  { name: 'Facebook', url: import.meta.env.PUBLIC_FACEBOOK_URL || 'https://www.facebook.com/share/18kQc7mDEt/', icon: 'facebook' },
+  { name: 'YouTube', url: import.meta.env.PUBLIC_YOUTUBE_URL || 'https://www.youtube.com/@JSSDRIVERSINDIAofficial', icon: 'youtube' },
   { name: 'Google Business Profile', url: import.meta.env.PUBLIC_GOOGLE_BUSINESS_URL, icon: 'pin' },
 ].filter(link => typeof link.url === 'string' && /^https:\/\//.test(link.url));
 

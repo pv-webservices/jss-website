@@ -15,7 +15,7 @@ const bento = [
   { slug: 'driver-services', size: 'feature' },
   { slug: 'chauffeur-services' }, { slug: 'valet-parking' }, { slug: 'pso-security-services' }, { slug: 'bouncer-event-security' },
   { slug: 'security-services', size: 'wide' }, { slug: 'monthly-driver' }, { slug: 'outstation-driver' },
-  { slug: 'hourly-driver' }, { slug: 'corporate-personal-drivers', size: 'wide' },
+  { slug: 'hourly-driver' }, { slug: 'corporate-personal-drivers' }, { slug: 'women-driver' },
 ].map(item => ({ ...item, service: findService(item.slug) }));
 
 const values = [
@@ -25,18 +25,34 @@ const values = [
   { icon: 'shield', title: 'Considered service', text: 'Attention to your setting, your responsibilities and the specific needs of every driver, valet or security requirement.' },
 ];
 const hasSkyline = 'skyline' in generated;
+// Hero slideshow: the company's own field photographs plus the Women Driver illustration.
+const heroSlides = [
+  { name: 'field-driver-1', alt: findService('driver-services').alt, position: '30% 40%' },
+  { name: 'women-driver', alt: findService('women-driver').alt, position: '62% 40%' },
+  { name: 'field-security-1', alt: findService('security-services').alt, position: '50% 35%' },
+  { name: 'field-valet-3', alt: findService('valet-parking').alt, position: '55% 50%' },
+  { name: 'field-pso-1', alt: findService('pso-security-services').alt, position: '55% 40%' },
+  { name: 'field-bouncer-2', alt: 'Event security personnel in black shirts standing in front of a decorated evening venue', position: '50% 40%' },
+];
 ---
-<Layout title="Driver & Security Services in Delhi NCR" description="JSS Elite Group India offers professional drivers, chauffeurs, valet parking, PSO, bouncer and security personnel services in Delhi NCR. Enquire today.">
+<Layout title="Driver & Security Services in Delhi NCR" description="JSS Elite Group India offers professional drivers, women drivers, chauffeurs, valet parking, PSO, bouncer and security personnel services in Delhi NCR. Enquire today.">
   <!-- Hero -->
   <section class="hero on-deep">
-    <div class="hero-media"><Photo name="hero" alt="Uniformed chauffeur holding open the rear door of a black luxury sedan at a hotel entrance" hero sizes="(max-width: 900px) 100vw, 64vw" /></div>
+    <div class="hero-media" data-hero-slider>
+      {heroSlides.map((slide, i) => (
+        <div class:list={['hero-slide', i === 0 && 'is-active']} data-hero-slide style={`--slide-position:${slide.position}`}>
+          <Photo name={slide.name} alt={slide.alt} hero={i === 0} deferred={i > 0} sizes="(max-width: 900px) 100vw, 64vw" />
+        </div>
+      ))}
+      <div class="hero-dots" aria-hidden="true">{heroSlides.map((_, i) => <span class:list={[i === 0 && 'is-active']}></span>)}</div>
+    </div>
     <div class="hero-veil"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="hero-brand"><span>Jay Shri Shyam</span>Elite Group India</p>
         <h1 class="title-xl">Premium Driver &amp; <em>Security</em> Services</h1>
         <p class="hero-tagline">Professional <i></i> Reliable <i></i> Trusted</p>
-        <p class="hero-sub">Chauffeurs, monthly, hourly and outstation drivers, valet parking, PSO, bouncers and security personnel — for your personal, corporate and event needs.</p>
+        <p class="hero-sub">Chauffeurs, women drivers, monthly, hourly and outstation drivers, valet parking, PSO, bouncers and security personnel — for your personal, corporate and event needs.</p>
         <Buttons />
         <ul class="hero-facts">
           <li><Icon name="people" size={26} /><span><strong>{services.length} specialised services</strong>Drivers, valet &amp; security</span></li>

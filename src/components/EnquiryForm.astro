@@ -8,9 +8,9 @@ const { service = '' } = Astro.props;
 const options = [...services.map(item => item.title), eventStaffing];
 ---
 <form class="enquiry-form" data-enquiry-form novalidate>
-  <span class="eyebrow">Enquire on WhatsApp</span>
+  <span class="eyebrow">Send an enquiry</span>
   <h3>Tell us what you need.</h3>
-  <p class="form-intro">Fill in your details, then review and send your message in WhatsApp.</p>
+  <p class="form-intro">Fill in your details, then send them on WhatsApp or by email to {business.infoEmail}.</p>
   <div class="form-fields">
     <div>
       <label for="full-name">Full name <span aria-hidden="true">*</span></label>
@@ -44,11 +44,15 @@ const options = [...services.map(item => item.title), eventStaffing];
   </div>
   <div class="form-consent">
     <input id="privacy-consent" name="consent" type="checkbox" required aria-describedby="consent-error" />
-    <label for="privacy-consent">I understand these details will be placed in a WhatsApp message that I review and choose whether to send. <a href="/privacy-policy/">Privacy information</a> <span aria-hidden="true">*</span></label>
+    <label for="privacy-consent">I agree that JSS Elite Group India may use these details to respond to my enquiry, sent either as a WhatsApp message I review and send, or by email to {business.infoEmail}. <a href="/privacy-policy/">Privacy information</a> <span aria-hidden="true">*</span></label>
     <span id="consent-error" class="field-error" hidden></span>
   </div>
   <div class="form-error-summary" role="alert" tabindex="-1" hidden></div>
-  <button type="submit" class="btn form-submit" disabled>Enquire on WhatsApp <Icon name="arrow" size={18} class="icon-end" /></button>
+  <div class="form-hp"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+  <div class="form-submit-row">
+    <button type="submit" class="btn btn-whatsapp form-submit" data-channel="whatsapp" disabled><Icon name="whatsapp" size={19} />Enquire on WhatsApp</button>
+    <button type="submit" class="btn btn-emerald form-submit" data-channel="email" disabled><Icon name="mail" size={19} />Send by email</button>
+  </div>
   <p class="form-feedback" role="status"></p>
   <div class="draft-actions" hidden>
     <a class="btn btn-whatsapp draft-link" href={whatsapp(enquiryMessage(service))} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" size={19} />Open prepared message</a>
@@ -57,6 +61,6 @@ const options = [...services.map(item => item.title), eventStaffing];
       <textarea rows="5" readonly></textarea>
     </label>
   </div>
-  <noscript><p class="form-privacy">This form needs JavaScript to prepare your message. Use the WhatsApp or phone link below instead.</p></noscript>
-  <p class="form-privacy form-fallback"><a href={whatsapp(enquiryMessage(service))} target="_blank" rel="noopener noreferrer">Chat directly on WhatsApp ({business.whatsappDisplay})</a> or <a href={business.phoneLink}>call {business.phoneDisplay}</a>.</p>
+  <noscript><p class="form-privacy">This form needs JavaScript. Use the WhatsApp, email or phone link below instead.</p></noscript>
+  <p class="form-privacy form-fallback"><a href={whatsapp(enquiryMessage(service))} target="_blank" rel="noopener noreferrer">Chat directly on WhatsApp ({business.whatsappDisplay})</a> or <a href={business.infoEmailLink}>email {business.infoEmail}</a> or <a href={business.phoneLink}>call {business.phoneDisplay}</a>.</p>
 </form>

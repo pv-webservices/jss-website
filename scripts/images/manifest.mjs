@@ -136,4 +136,13 @@ export const manifest = [
     traits: { priority: 'supporting', orientation: 'landscape', subjects: 'none' },
     prompt: `Wide panoramic view of the Delhi NCR skyline at blue hour with modern Gurugram towers, an elevated expressway with soft golden car light trails in the foreground, deep emerald-blue sky with a warm horizon. Calm, premium, lots of quiet sky in the upper half for overlaid text. ${STYLE}`,
   },
+  {
+    name: 'women-driver',
+    purpose: 'Women Driver service card and service-page hero',
+    placement: 'Services showcase; /women-driver/',
+    alt: 'Professional woman driver in a dark blazer seated at the wheel of a car, smiling towards the rear passenger seat',
+    fallback: null,
+    traits: { priority: 'key', orientation: 'landscape', subjects: 'single' },
+    prompt: `A confident, professional Indian woman driver in her early thirties wearing a neat dark navy blazer over a white collared shirt, hair tied back neatly, seated at the wheel of a premium sedan with her seatbelt on. She glances over her shoulder towards the rear passenger seat with a warm, reassuring smile, one hand resting on the steering wheel. Photographed from the rear seat, cream leather interior, a tree-lined Delhi NCR avenue softly blurred through the windscreen in daylight. Calm, safe, respectful, premium. ${STYLE}`,
+  },
 ];
